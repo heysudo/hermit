@@ -3,7 +3,7 @@
 #
 # Installs the xvf tool, grants the audio group USB control of the chip,
 # and applies the level tuning that hermit defaults assume (see
-# docs/XVF3800.md). Run as root on the device:
+# docs/xvf3800.md). Run as root on the device:
 #
 #   sudo bash tools/xvf3800/setup.sh
 set -euo pipefail

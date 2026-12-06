@@ -104,7 +104,7 @@ src/
 config/            hermit.toml, prompts/*.md, skills/, stations.toml
 deploy/            provision.sh, asound.conf, systemd units, Cross.toml
 docs/BRINGUP.md    Phase 0 hardware checklist
-docs/XVF3800.md    mic-array control plane: what we tune and why
+docs/xvf3800.md    mic-array control plane: what we tune and why
 tools/xvf3800/     xvf.py USB control tool + setup.sh (udev, AGC tuning)
 scripts/           bench.sh, flash_notes.md
 ```

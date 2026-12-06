@@ -106,7 +106,10 @@ sarvam_language = "auto"        # per-turn detection; TTS replies in the detecte
 sarvam_stream_type = "fast"     # lowest-latency partials for conversational voice
 sarvam_silence_ms = 500         # server VAD pause before finalizing
 sarvam_vad_threshold = 0.15     # default 0.3 misses the XVF3800's quiet output
-sarvam_gain = 8.0               # software boost: ~-35 dBFS speech -> ~-17 dBFS
+# Software boost before upload. 1.0 assumes the XVF3800 AGC tuning from
+# tools/xvf3800/setup.sh is applied (on-chip gain, ahead of noise suppression);
+# on a stock, untuned board the raw channel is ~-35 dBFS and this must be 8.0.
+sarvam_gain = 1.0
 # One wake word starts a conversation: after each spoken answer the mic
 # re-opens for this window and a follow-up command needs no "hey sudo".
 # Judicious: only a non-empty transcript arms a turn (music residue and

@@ -68,7 +68,7 @@ in an arm64 container on your dev machine.
 ```bash
 # on your dev machine (Docker or Colima running)
 git clone https://github.com/heysudo/sudo-agent-harness && cd sudo-agent-harness/hermit
-cargo test                         # 241 tests; no network, no API keys
+cargo test                         # 252 tests; no network, no API keys
 scripts/build-pi.sh                # arm64 binary via rust:1-bookworm container
 
 # on the device (fresh Raspberry Pi OS / Debian 12+, SSH enabled)
@@ -81,9 +81,10 @@ scripts/deploy.sh <pi-host>        # rsync binary + config + firmware, restart
 
 Then say "Hey Sudo". `hermit/docs/BRINGUP.md` walks the hardware phase
 (mic-array firmware, ALSA verification, latency gates); `hermit/deploy/README.md`
-covers provisioning in detail. The only *required* key is `CEREBRAS_API_KEY`;
-everything else degrades gracefully — no TTS key means text-only answers, no
-Spotify means radio still works.
+covers provisioning in detail. Keys are split by concern: `CEREBRAS_API_KEY`
+runs the model and `SARVAM_API_KEY` runs speech (STT + TTS, Hindi/Odia/Indian
+English) — without the Sarvam key you get text-only answers, and without either
+key the daemon still boots, serves the console, and passes its tests.
 
 ## Security posture
 
@@ -173,6 +174,42 @@ RMS and wake-score meters, interim transcripts, the running conversation, and
 guarded lifecycle controls (`m` mic, `s` speaker, `-`/`+` volume, `r`/`b`/`p`
 restart/reboot/poweroff behind a y-confirm and a narrowly scoped sudoers
 helper — the TUI itself never holds root).
+
+## Contributing
+
+The most useful thing you can do is **run it on your own hardware and tell us
+what broke**. This is a device project: almost every meaningful fix so far came
+from someone measuring a real microphone in a real room, not from reading code.
+
+Genuinely open work, roughly by size:
+
+| Area | What needs doing | Why it's interesting |
+| --- | --- | --- |
+| **Indic wake word** | Retrain `hey_sudo.onnx` on Indian-accented positives + music-in-background negatives | Current model is trained on US-English synthetic voices; that gap — not tuning — is the remaining wake-word ceiling |
+| **Direction-gated wake** | Wire the XVF3800's on-chip DoA (`tools/xvf3800/xvf.py` already reads it) into the Rust detector | Lets the device reject "speech coming from its own speaker" and accept follow-ups only from the direction you spoke from |
+| **Spotify resilience** | Harden librespot failure/stall handling beyond the progress gate | Key-service refusals are upstream and account-dependent; graceful degradation is our job |
+| **ALSA `capture_ref`** | Fix the channel-1 tap (`ttable` order or `dsnoop` `bindings`) | Small, self-contained, genuinely unsolved — documented in `hermit/README.md` |
+| **Packaging** | Container image or nix flake that reproduces the arm64 build | Lowers the bar from "install Colima and a cross toolchain" to one command |
+| **Docs** | A 60-second demo video, and translated quick-starts | The repo has no recording of the device actually talking |
+
+Good first issues: documentation, error messages, test fixtures that need no API
+keys, and the `sudo-console` TUI.
+
+Ground rules that make a PR easy to accept:
+
+- `cargo test` and `cargo clippy --all-targets -- -D warnings` must pass, and
+  `scripts/build-pi.sh` must build — two past bugs existed *only* in the
+  `--features pi` code and were invisible to host tests.
+- Tests are the spec here. Behaviour that matters has an acceptance test; a PR
+  that changes behaviour should change or add one.
+- Don't add dependencies to the hot path, don't add a sixth tool, and don't
+  break the single-sound-card topology — those are load-bearing, and the
+  reasoning is in `hermit/README.md` and `CLAUDE.md`.
+- Secrets never go in the repo. `.env.example` is the only env file that may be
+  committed.
+
+Since this is an early-stage project, open an issue before larger PRs so nobody
+duplicates work.
 
 ## Honest limitations
 

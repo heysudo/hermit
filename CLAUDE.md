@@ -19,13 +19,15 @@ user-facing doc. This file is the engineering log.
 | 1 — skeleton + streaming | **PASSED on device** (TTFT 366 ms p50, gate 700) |
 | 2 — tools | Code complete; verified against real gpt-oss-120b. Parallel live gate passed on device; Firecrawl still needs a valid key |
 | 3 — voice out | **PASSED on device** — first audio 654 / 875 ms (gate 1200) |
-| 4 — voice in | **PASSED on device** via `/listen` — live speech transcribed, answered, spoken; first audio 983 ms. Wake word = **"Hey Sudo"**, ported and verified against the Python reference; live hands-free trigger not yet caught on tape |
-| 5 — music | Radio sidecar installed and active; Spotify still needs Premium creds + librespot |
+| 4 — voice in | **PASSED on device** — live speech transcribed, answered, spoken; first audio 983 ms. Wake word = **"Hey Sudo"**, ported and verified against the Python reference; hands-free wake confirmed live, including over music at 100% volume after the doubletalk tuning (`hermit/docs/xvf3800.md`) |
+| 5 — music | Radio works. Spotify via librespot is account-dependent (key-service refusals); playback is progress-gated and falls back to YouTube via `yt-dlp` |
 | 6 — memory | **PASSED** — recall 0.7 ms, cross-session verified with real model |
 | 7 — learning loop | **PASSED** — facts extracted, stored, recalled in a fresh session |
 | 8 — hardening | Boot/restart/watchdog verified; native rpi-swap conflict fixed; 24 h soak not run |
 
-207 tests pass with no network and no API keys. `cargo clippy --all-targets` is clean.
+252 tests pass with no network and no API keys (256 with `--features pi`). CI runs
+`clippy -D warnings` and the tests on both the host build and the arm64
+`--features pi` build, and all of it gates merges to `main`.
 
 ---
 
@@ -42,7 +44,11 @@ device; a MAC-OUI scan alone has picked the wrong one before.
 Currently on **Wi-Fi**, not Ethernet. The spec prefers Ethernet; Wi-Fi jitter is baked
 into every latency figure recorded so far.
 
-`sudo` requires a password on this box (no passwordless sudo).
+Assume `sudo` needs a password on a device. `scripts/deploy.sh` runs its install
+and restart steps as remote `sudo` over plain `ssh` (no terminal allocated), so
+with a password-protected sudo those steps fail after the files are staged.
+Either run them yourself over `ssh -t`, or grant passwordless sudo for just
+those commands.
 
 ---
 
@@ -115,7 +121,7 @@ Controlled test — record both channels with silence playing, then with a 440 H
 The Pi originally brown-out cycled continuously (`Undervoltage detected!` /
 `Voltage normalised`, 11 events in 4 minutes, at 41 °C). It crashed under load, killed
 the network three times, and left dpkg mid-transaction. **Now fixed** — `throttled=0x0`.
-The user also feeds the Flex supplementary power via the XIAO USB-C port.
+The reference build also feeds the Flex supplementary power via the XIAO USB-C port.
 
 If under-voltage returns: the Pi needs the official 5.1 V/3 A PSU. Note the brownouts
 were present at first boot with **no USB device attached**, so board power is not the
@@ -189,7 +195,7 @@ Porcupine path is only a fallback.
   -> melspectrogram.onnx    (1, samples) -> (time, 32) dB mel, then x/10 + 2
   -> embedding_model.onnx   76-mel windows @ stride 8 -> (96,) each
   -> last 16 embeddings -> (1, 16, 96)
-  -> hey_sudo.onnx          -> score, fire at >= 0.5
+  -> hey_sudo.onnx          -> score, fire at >= wake.sensitivity
 ```
 
 **Port verified numerically against the Python reference on identical audio:**
@@ -206,7 +212,13 @@ Gotchas:
 - **The classifier needs a full 2.0 s window.** A 1.3 s clip scores 0.0 forever. Pad
   short test clips with silence or the result is meaningless.
 - `wake.sensitivity` is the **detection threshold** (0..1) for this engine, not a
-  Porcupine sensitivity. 0.5 is the reference default.
+  Porcupine sensitivity. 0.5 is the upstream reference default; the shipped config
+  uses 0.38 (tuned live at 2 m), and the feedback loop may move it within
+  [0.30, 0.60] via `<data_dir>/feedback/tuning.json`, which overrides the config
+  at boot.
+- **Check mic levels before touching the threshold.** Near-zero scores on real
+  speech are almost always the XVF3800's factory AGC target or its doubletalk
+  post-filter, not the model. See `hermit/docs/xvf3800.md`.
 - The two upstream graphs must stay the exact versions the classifier was trained
   against. `models/SHA256SUMS` pins all three.
 - onnxruntime is `dlopen`'d (`ort` `load-dynamic`). `libonnxruntime.so` 1.29.0 for
@@ -227,12 +239,14 @@ Pi: `HERMIT_STATE_DIR=... python3 ~/hermit-deploy/tools/sudo-console.py`. stdlib
 only, curses; NOT in the hot path.
 
 Decoupling contract (`src/state_io.rs`, tmpfs, `HERMIT_STATE_DIR`, default
-`/run/hermit`, test sessions use `/tmp/hermit-state`):
-- `live.json` — 8 Hz: `ww` score, `ww_threshold`, `rms` dBFS, `listening`, mute flags.
-  Stale >3 s = daemon dead.
-- `events.jsonl` — ring of 500: `ww_fired` etc.
-- `control.json` — the ONE inbound path: console writes `mic_muted`/`speaker_muted`;
-  daemon polls at 8 Hz. Missing/corrupt file = nothing muted (fail-safe, verified).
+`/run/hermit-console`, test sessions use `/tmp/hermit-state`):
+- `telemetry/live.json` — 8 Hz: `ww` score, `ww_threshold`, `rms` dBFS, `listening`,
+  mute flags, volume. Stale >3 s = daemon dead.
+- `telemetry/events.jsonl` — ring of 500: `ww_fired`, `feedback`, etc.
+- `control/control.json` — the ONE inbound path: console writes `mic_muted`/
+  `speaker_muted`; daemon polls at 8 Hz. Mutes are a **lease** with a TTL, so a
+  crashed console cannot leave the device silently muted. Missing/corrupt file =
+  nothing muted (fail-safe, verified).
 
 Keys: `m` mic mute (frames dropped before wake/STT), `s` speaker mute, `c` clear,
 `q` quit (clears mutes on exit).
@@ -241,9 +255,10 @@ Behaviours verified on hardware: mic mute -> rms −99/ww null in live.json; spe
 mute keeps writing ZEROS (capture clock stays alive — do not "optimise" into
 skipping writes); deleting control.json unmutes everything.
 
-Open item: under systemd, /run/hermit is owned by the hermit user; the console run
-as another user cannot write control.json. The earlier project solved this with a sudoers entry.
-For now test sessions use /tmp/hermit-state.
+Permissions: `provision.sh` makes `/run/hermit-console/control` group-writable
+(`2770 root:hermit-console`) and telemetry read-only to that group, so an operator
+in `hermit-console` can drive the console without sudo, while `/run/hermit` (mpv
+IPC) stays private to the daemon.
 
 ## Earcons (audible acks)
 
@@ -265,13 +280,18 @@ earcons never gate boot. Four spare earcons (`listening`, `ready`,
 
 ## Bugs found and fixed on hardware in the voice phases (do not reintroduce)
 
-1. **Wake scoring must be strided.** One full-window score costs ~120 ms on the Pi
-   (2 onnxruntime threads). Scoring every 80 ms frame runs ~2.5x behind real time,
-   backs up the mic channel, and the ALSA overruns corrupt ALL downstream audio —
-   live scores collapse (0.16 live vs 0.80 offline, same utterance). Fix:
-   `SCORE_STRIDE_FRAMES = 4` (score every 320 ms) + capture thread uses `try_send`
-   and drops chunks instead of ever blocking. Heartbeat logs `score_ms` so a
-   regression shows up in logs, not as mystery deafness.
+1. **Wake scoring must keep up with real time.** Recomputing the full 2 s window
+   costs ~120-200 ms on the Pi. Doing that every 80 ms frame runs ~2.5x behind real
+   time, backs up the mic channel, and the ALSA overruns corrupt ALL downstream
+   audio — live scores collapse (0.16 live vs 0.80 offline, same utterance). The
+   first fix was striding (score every 4th frame); that kept up but scored only
+   every 320 ms. **Current fix: the scorer is streaming** (`wake_onnx.rs`), like
+   openWakeWord's extractor — per frame it computes mel for just that chunk, one
+   embedding when 8 new mel frames accumulate, and one classifier pass. Measured
+   ~14 ms per frame on the Pi, every frame scored. **Do not reintroduce
+   full-window recompute or striding.** The capture thread still uses `try_send`
+   and drops chunks rather than ever blocking, and the heartbeat logs `score_ms`
+   so a regression shows up in logs, not as mystery deafness.
 2. **Keepalive underrun storm.** The first keepalive implementation slept when a
    write returned "fast". A blocking ALSA write returns when frames are *accepted*,
    not played, so on an empty buffer it returns instantly; sleeping on that starves
@@ -295,23 +315,28 @@ earcons never gate boot. Four spare earcons (`listening`, `ready`,
    affect runtime** — the daemon uses `hermit_in` (ch0), which works and is AEC-verified.
    Fix by testing ttable orders properly, or switch to `dsnoop` `bindings.<client> <slave>`
    which has unambiguous semantics.
-2. **Spotify remains optional/incomplete.** `mpv` is installed and active for radio.
-   `librespot` is not in the Debian archive; `provision.sh` prints a manual install path
-   rather than piping a binary to root. Spotify also needs Premium OAuth credentials.
+2. **Spotify is account-dependent.** `librespot` is not in the Debian archive;
+   `provision.sh` prints a manual install path rather than piping a binary to root.
+   Some accounts get the audio key refused, so a track "plays" silently. Playback is
+   therefore progress-gated (success only once playback position keeps advancing)
+   and falls back to YouTube via `yt-dlp`. **Keep `yt-dlp` current**: YouTube
+   breaks old releases (a month-old build returned 403 on every stream), and a
+   stale `yt-dlp` makes the fallback fail silently too.
 3. **Never run `speaker-test` without a bound.** It loops forever. An orphaned
    `speaker-test` kept beeping at the user after an SSH timeout. Always use
    `timeout N speaker-test ... -l 1`, and `pkill -9 speaker-test` if in doubt.
 4. **Wi-Fi, not Ethernet.** Latency figures carry Wi-Fi jitter (ping 7–17 ms, previously
    17–113 ms when power was bad).
-5. **Missing keys**: Firecrawl and Spotify. Parallel is installed and passed a live
-   HTTP 200 search gate. Cartesia + Deepgram are installed on the Pi. Cartesia voice: Skylar
-   `db6b0ed5-d5d3-463d-ae85-518a07d3c2b4`. Picovoice is NOT required — see the
-   "Hey Sudo" section.
-6. **Live hands-free wake not yet demonstrated.** Every attempt so far captured an
-   empty room or a TV (Deepgram transcribed a documentary), never the phrase. The
-   detector heartbeat proves it is scoring; it simply has not heard "hey sudo" yet.
-6. **24 h thermal soak (Phase 8) not run.**
-7. `deploy/provision.sh` was written assuming Bookworm; it ran fine on trixie but its
+5. **Missing keys**: Firecrawl. Speech runs on Sarvam (`SARVAM_API_KEY`, STT + TTS,
+   Hindi/Odia/Indian English); Cartesia, Deepgram, ElevenLabs and Piper remain as
+   configurable alternatives. Parallel passed a live HTTP 200 search gate. Picovoice
+   is NOT required — see the "Hey Sudo" section.
+6. **Wake word is weak on Indian-accented speech and over music.** The model was
+   trained on US-English synthetic voices; with levels and doubletalk fixed on the
+   chip, that training gap is the remaining ceiling, not tuning. Tracked as issue #3;
+   the feedback loop collects labelled real-household wake clips meanwhile.
+7. **24 h thermal soak (Phase 8) not run.**
+8. `deploy/provision.sh` was written assuming Bookworm; it ran fine on trixie but its
    librespot notes reference the Bookworm archive.
 
 ---

@@ -2,9 +2,18 @@ name: CI
 
 # The test suite is the spec (memory firewall, skill quarantine, latency
 # budgets are all acceptance-tested). This workflow makes it a gate instead
-# of a habit. Kept deliberately cheap: fmt + clippy + tests only — the arm64
-# device artifact is built and deployed from a dev machine via
-# hermit/scripts/build-pi.sh, not from CI.
+# of a habit.
+#
+# Two jobs:
+#   test       - fmt + clippy + tests on x86_64, the default (host) features.
+#   device     - the code the Pi actually runs (--features pi: ALSA, wake word,
+#                systemd notify), compiled and linted natively on an arm64
+#                runner. Two past bugs existed ONLY in that feature-gated code
+#                and were invisible to host tests. Native arm64 means no
+#                cross-compilation and no apt multi-arch surgery. The release
+#                artifact is still built by hermit/scripts/build-pi.sh (its
+#                Bookworm container pins the glibc the Pi runs); this job is a
+#                compile + lint + test gate, not the shipped binary.
 
 on:
   push:
@@ -64,3 +73,41 @@ jobs:
       # here. scripts/bench.sh on real hardware remains authoritative.
       - name: tests (perf profile — enforces the real latency budgets)
         run: cargo test --profile perf
+
+  device:
+    name: arm64 device build (--features pi)
+    runs-on: ubuntu-24.04-arm
+    defaults:
+      run:
+        working-directory: hermit
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ALSA headers (native arm64)
+        timeout-minutes: 4
+        run: |
+          set -eux
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libasound2-dev \
+            || (sleep 5 && sudo apt-get install -y --no-install-recommends libasound2-dev)
+
+      - name: Rust toolchain (from hermit/rust-toolchain.toml)
+        run: |
+          rustup toolchain install
+          rustup show active-toolchain
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: hermit
+          key: arm64-pi
+
+      # Lints every feature-gated path the Pi compiles (ALSA backend, ONNX
+      # wake scorer, Porcupine loader, sd_notify). onnxruntime and Porcupine
+      # are dlopen'd at runtime, so no native libs are needed to build.
+      - name: clippy --features pi (warnings are errors)
+        run: cargo clippy --all-targets --features pi -- -D warnings
+
+      # The runner has no sound card and no onnxruntime; tests that need
+      # hardware degrade or skip by design, everything else runs.
+      - name: tests --features pi
+        run: cargo test --features pi

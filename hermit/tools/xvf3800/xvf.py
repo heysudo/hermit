@@ -47,6 +47,7 @@ P = {
     "PP_ECHOONOFF": (17,23,1,"rw","int32"),
     "PP_ATTNS_MODE": (17,32,1,"rw","int32"),
     "PP_ATTNS_NOMINAL": (17,33,1,"rw","float"),
+    "PP_FMIN_SPEINDEX": (17,30,1,"rw","float"),
     "PP_DTSENSITIVE": (17,31,1,"rw","int32"),
 }
 

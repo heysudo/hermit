@@ -1,0 +1,12 @@
+# Re-applies hermit's XVF3800 tuning whenever the board appears. Started by
+# the udev rule that setup.sh installs (SYSTEMD_WANTS on the USB add event),
+# so it runs at boot and on every hot-plug. Best effort: a failure here leaves
+# the mic on factory levels but never blocks hermit.service.
+[Unit]
+Description=Apply hermit tuning to the reSpeaker XVF3800
+After=systemd-udevd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/xvf3800-apply
+TimeoutStartSec=60

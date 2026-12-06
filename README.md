@@ -81,10 +81,11 @@ scripts/deploy.sh <pi-host>        # rsync binary + config + firmware, restart
 
 Then say "Hey Sudo". `hermit/docs/BRINGUP.md` walks the hardware phase
 (mic-array firmware, ALSA verification, latency gates); `hermit/deploy/README.md`
-covers provisioning in detail. Keys are split by concern: `CEREBRAS_API_KEY`
-runs the model and `SARVAM_API_KEY` runs speech (STT + TTS, Hindi/Odia/Indian
-English) — without the Sarvam key you get text-only answers, and without either
-key the daemon still boots, serves the console, and passes its tests.
+covers provisioning in detail. `CEREBRAS_API_KEY` is required to start the
+daemon and runs the model. `SARVAM_API_KEY` runs speech (STT + TTS,
+Hindi/Odia/Indian English); without it, voice input is disabled and speech
+output falls back to Piper if installed, otherwise text only. The test suite
+needs neither key.
 
 ## Security posture
 
@@ -188,7 +189,7 @@ Genuinely open work, roughly by size:
 | **Indic wake word** | Retrain `hey_sudo.onnx` on Indian-accented positives + music-in-background negatives | Current model is trained on US-English synthetic voices; that gap — not tuning — is the remaining wake-word ceiling |
 | **Direction-gated wake** | Wire the XVF3800's on-chip DoA (`tools/xvf3800/xvf.py` already reads it) into the Rust detector | Lets the device reject "speech coming from its own speaker" and accept follow-ups only from the direction you spoke from |
 | **Spotify resilience** | Harden librespot failure/stall handling beyond the progress gate | Key-service refusals are upstream and account-dependent; graceful degradation is our job |
-| **ALSA `capture_ref`** | Fix the channel-1 tap (`ttable` order or `dsnoop` `bindings`) | Small, self-contained, genuinely unsolved — documented in `hermit/README.md` |
+| **ALSA `capture_ref`** | Fix the channel-1 tap (`ttable` order or `dsnoop` `bindings`) | Small, self-contained, genuinely unsolved — the failed attempts are recorded in [Known issues / open items](CLAUDE.md#known-issues--open-items) |
 | **Packaging** | Container image or nix flake that reproduces the arm64 build | Lowers the bar from "install Colima and a cross toolchain" to one command |
 | **Docs** | A 60-second demo video, and translated quick-starts | The repo has no recording of the device actually talking |
 

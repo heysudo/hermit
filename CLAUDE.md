@@ -44,8 +44,11 @@ device; a MAC-OUI scan alone has picked the wrong one before.
 Currently on **Wi-Fi**, not Ethernet. The spec prefers Ethernet; Wi-Fi jitter is baked
 into every latency figure recorded so far.
 
-Assume `sudo` needs a password on a device; nothing in the deploy path relies on
-passwordless sudo.
+Assume `sudo` needs a password on a device. `scripts/deploy.sh` runs its install
+and restart steps as remote `sudo` over plain `ssh` (no terminal allocated), so
+with a password-protected sudo those steps fail after the files are staged.
+Either run them yourself over `ssh -t`, or grant passwordless sudo for just
+those commands.
 
 ---
 

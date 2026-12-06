@@ -3,7 +3,7 @@
 #
 # Installs the xvf tool, grants the audio group USB control of the chip,
 # and applies the level tuning that hermit defaults assume (see
-# docs/xvf3800.md). Run as root on the device:
+# docs/XVF3800.md). Run as root on the device:
 #
 #   sudo bash tools/xvf3800/setup.sh
 set -euo pipefail
@@ -27,8 +27,18 @@ sleep 1
 # keeps wake.gain and stt.sarvam_gain at 1.0; without it, raise both to 8.0.
 xvf PP_AGCONOFF --values 1
 xvf PP_AGCDESIREDLEVEL --values 0.036
+
+# Doubletalk: the factory echo post-filter (PP_DTSENSITIVE=0) favours echo
+# suppression over doubletalk, so speech over the device's own playback is
+# crushed along with the echo - wake only fired at ~10 cm while music played.
+# 15 = best doubletalk, plus the extra near-end speech detector that two-digit
+# values enable. Measured: wake went from 0.003-0.01 to firing at 0.43 from
+# normal distance with music at 100%.
+xvf PP_DTSENSITIVE --values 15
+
 xvf SAVE_CONFIGURATION --values 1
 
 echo "xvf3800 setup complete:"
 xvf VERSION
 xvf PP_AGCDESIREDLEVEL
+xvf PP_DTSENSITIVE

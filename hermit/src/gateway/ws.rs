@@ -15,7 +15,7 @@
 //! spend LLM and tool budget, and `/listen` (when enabled) arms the microphone.
 //! Accordingly:
 //!
-//! - **Auth.** If `HERMIT_WS_TOKEN` is set, every connection must present it - 
+//! - **Auth.** If `HERMIT_WS_TOKEN` is set, every connection must present it -
 //!   either as an `Authorization: Bearer <token>` header on the HTTP upgrade,
 //!   or as a first message `/auth <token>`. Unauthenticated messages get one
 //!   `error` event and the socket closes. Config validation refuses a

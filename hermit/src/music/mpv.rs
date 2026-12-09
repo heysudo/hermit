@@ -5,7 +5,7 @@
 //! command.
 //!
 //! A fresh connection is opened per command rather than held open. On a unix socket
-//! that costs tens of microseconds - irrelevant against the 50 ms fast-path budget - 
+//! that costs tens of microseconds - irrelevant against the 50 ms fast-path budget -
 //! and it means an mpv crash-and-restart heals automatically instead of leaving us
 //! holding a dead socket.
 

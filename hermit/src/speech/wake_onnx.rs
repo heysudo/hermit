@@ -69,7 +69,7 @@ pub const DEFAULT_THRESHOLD: f32 = 0.5;
 ///
 /// The mel transform uses a 400-sample window at a 160-sample hop. Prepending
 /// 480 samples (3 hops) of the previous chunk to each new 1280-sample chunk and
-/// keeping the LAST 8 mel frames yields hop-aligned, contiguous mel frames - 
+/// keeping the LAST 8 mel frames yields hop-aligned, contiguous mel frames -
 /// the same trick openWakeWord's streaming feature extractor uses.
 const MEL_CONTEXT_SAMPLES: usize = 480;
 /// Mel frames produced per 80 ms chunk (1280 samples / 160-sample hop).

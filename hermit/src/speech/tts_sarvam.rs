@@ -157,7 +157,7 @@ impl SarvamTts {
 
         // Everything sent is recorded so a dead socket costs a redial, not the
         // turn. Two failure shapes, both observed live within one minute:
-        //   1. Sarvam closed the socket but TCP writes still "succeed" locally - 
+        //   1. Sarvam closed the socket but TCP writes still "succeed" locally -
         //      config/text/flush all send, the first read returns Close, and the
         //      utterance ends Ok with ZERO audio (the silent turn).
         //   2. The write itself fails ("sending sarvam tts config") because the

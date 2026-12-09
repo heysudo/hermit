@@ -93,7 +93,7 @@ impl Earcons {
 ///
 /// A real chunk walk (not a blind 44-byte skip): WAVs written by different tools
 /// carry LIST/INFO chunks before `data`, and a blind skip would play metadata as
-/// a click. Anything that is not exactly our audio format is rejected loudly - 
+/// a click. Anything that is not exactly our audio format is rejected loudly -
 /// resampling an earcon at boot would be silly; regenerate the asset instead.
 pub fn load_wav_mono_s16(path: &Path) -> Result<Vec<i16>> {
     let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;

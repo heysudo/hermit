@@ -789,7 +789,7 @@ mod tests {
     fn provider_selection_falls_back_rather_than_failing() {
         // Pure: `from_config_with` takes the key lookup as an argument instead
         // of reading process-global env. Tests run in parallel threads and
-        // concurrent setenv/getenv is a data race (unsafe in edition 2024) - 
+        // concurrent setenv/getenv is a data race (unsafe in edition 2024) -
         // it passes locally and aborts on a CI runner with different
         // scheduling.
         let mut cfg = crate::config::Config::default();

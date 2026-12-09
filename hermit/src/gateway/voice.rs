@@ -485,7 +485,7 @@ pub struct TurnOutcome {
 /// can chain a command. Judicious by design: the turn only arms when STT
 /// produces a non-empty transcript within `d` (VAD blips from ducked music or
 /// distant chatter yield empty partials, which do not count), and an expired
-/// window returns quietly - no earcon, no "no speech" event, no log noise - 
+/// window returns quietly - no earcon, no "no speech" event, no log noise -
 /// because silence after an answer is the EXPECTED outcome, not an error.
 async fn transcribe_and_answer(
     gateway: Arc<Gateway>,

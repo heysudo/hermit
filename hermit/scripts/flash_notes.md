@@ -31,7 +31,7 @@ do not know it:
 > card**. This is not a broken board, a bad cable, a permissions problem or a
 > missing kernel module. It is the wrong firmware.
 
-HERMIT's topology needs the Flex to be the Pi's one and only sound card — mic
+HERMIT's topology needs the Flex to be the Pi's one and only sound card - mic
 capture *and* all playback through the same device, so the XVF3800's hardware
 AEC always has a loopback reference and barge-in works. That requires the
 **USB (UAC 2.0)** firmware.
@@ -47,16 +47,16 @@ linear variant.**
 
 | Variant | Channels | Use it? |
 |---|---|---|
-| **USB 2-channel, linear** | ch0 = processed mono voice (AEC + beamforming + noise suppression + dereverb + AGC applied on-chip), ch1 = AEC reference | **YES — this is the one** |
+| **USB 2-channel, linear** | ch0 = processed mono voice (AEC + beamforming + noise suppression + dereverb + AGC applied on-chip), ch1 = AEC reference | **YES - this is the one** |
 | USB 6-channel | ch0–1 processed, ch2–5 raw per-microphone | No |
 | USB 2-channel, **circular** | same layout, wrong array geometry | No |
-| I2S | for a microcontroller host over I2S | No — this is what ships, and what we are replacing |
+| I2S | for a microcontroller host over I2S | No - this is what ships, and what we are replacing |
 
 Why 2-channel and not the others:
 
 - **Channel 0 is the only audio the Pi should ever process.** All the DSP has
   already happened on the XMOS chip at 16 kHz. The Pi does no beamforming, no
-  noise suppression and no echo cancellation — it just moves buffers. That is
+  noise suppression and no echo cancellation - it just moves buffers. That is
   the entire reason this board was chosen.
 - **Channel 1 is the AEC reference**, i.e. a loopback of what the board is
   playing. We do not use it at runtime, but it is exactly what the Phase 0 AEC
@@ -65,7 +65,7 @@ Why 2-channel and not the others:
   ch0. Without that comparison you cannot prove AEC is working, and if AEC is
   not working, barge-in silently does not work either.
 - **The 6-channel firmware is the wrong choice here.** It exposes the four raw
-  microphone capsules, which invites doing DSP on the Pi — the exact thing this
+  microphone capsules, which invites doing DSP on the Pi - the exact thing this
   hardware exists to avoid. It also costs USB bandwidth and CPU for data we
   throw away, and it breaks `/etc/asound.conf`, which pins capture to a
   2-channel device (`hermit_dsnoop` declares `channels 2`). If
@@ -77,7 +77,7 @@ Why 2-channel and not the others:
   spacing). The circular firmware assumes a different array geometry and its
   beamformer and direction-of-arrival will be wrong.
 
-Filenames follow the pattern below. **Take the exact names from the wiki** —
+Filenames follow the pattern below. **Take the exact names from the wiki** - 
 the version suffix moves:
 
 ```
@@ -89,7 +89,7 @@ respeaker_flex_i2s_l16k2ch_v1.0.3.bin        I2S, linear, 16 kHz                
 
 NOTE ON NAMES: the Seeed wiki prose refers to these as `respeaker_flex_ua-io16-lin.bin`
 etc. The files as actually published in the firmware repo use the scheme above:
-`<bus>_<l|c><rate>k<n>ch_v<ver>.bin` — l/c = linear/circular array, rate = 16k/48k,
+`<bus>_<l|c><rate>k<n>ch_v<ver>.bin` - l/c = linear/circular array, rate = 16k/48k,
 n = channel count. Trust the repo filenames, not the wiki prose.
 
 Source repo:  https://github.com/respeaker/reSpeaker_Flex  (xmos_firmwares/usb/)
@@ -103,7 +103,7 @@ pinned checksum in hermit/firmware/SHA256SUMS.
 WHY 16 kHz AND NOT 48 kHz: the XVF3800's entire DSP pipeline (AEC, beamforming, NS)
 runs at 16 kHz internally. The 48k firmware just resamples at the USB edge. Since we
 also request 16 kHz PCM from the TTS provider, the l16k variant means NOTHING in the
-chain ever resamples — which is exactly the zero-resampling path spec §2 asks for.
+chain ever resamples - which is exactly the zero-resampling path spec §2 asks for.
 ```
 
 Mnemonic: `ua` = USB audio, `io16` = 16 kHz, `lin` = linear array, `6ch` = the
@@ -137,7 +137,7 @@ ls -l
 
 **Power.** Flashing over a marginal USB supply is how boards get bricked. Use
 the official 5.1 V / 3 A Pi PSU, plug the Flex core board directly into a Pi
-USB port (not through an unpowered hub), and use a data cable — a charge-only
+USB port (not through an unpowered hub), and use a data cable - a charge-only
 cable will look exactly like a dead board.
 
 ---
@@ -151,7 +151,7 @@ it is how you recover from a bad flash.
 
 **Procedure for the reSpeaker Flex:**
 
-1. Power the board off completely — unplug USB *and* any separate 5 V / 12 V
+1. Power the board off completely - unplug USB *and* any separate 5 V / 12 V
    input. Not a reboot: the button is sampled at power-on.
 2. Press and hold the **BOOT** button on the core board.
 3. While still holding it, reconnect power (plug the USB cable back in).
@@ -159,7 +159,7 @@ it is how you recover from a bad flash.
 5. The LED should blink to indicate Safe Mode.
 
 > **Confirm this against the wiki before you do it.** The button and its
-> silkscreen differ across the reSpeaker family and across board revisions —
+> silkscreen differ across the reSpeaker family and across board revisions - 
 > the sibling XVF3800 USB 4-Mic Array uses the **MUTE** button for the same
 > purpose and blinks a red LED. If the board has no obvious BOOT button, look
 > for a labelled pad pair to bridge with tweezers while applying power. Getting
@@ -170,7 +170,7 @@ Verify you are in Safe Mode:
 ```bash
 lsusb
 # Expect a Seeed device with vendor id 2886. The product id differs between
-# normal firmware and DFU/Safe Mode — note both, they are useful later.
+# normal firmware and DFU/Safe Mode - note both, they are useful later.
 
 dfu-util -l
 # Expect one or more DFU interfaces, e.g.:
@@ -180,7 +180,7 @@ dfu-util -l
 
 **Pass criterion:** `dfu-util -l` lists at least one interface, and one of them
 is the **upgrade** alt setting (`alt=1`). If `dfu-util -l` prints nothing, you
-are not in Safe Mode — power off fully and try again, holding the button
+are not in Safe Mode - power off fully and try again, holding the button
 longer. Do not proceed.
 
 ---
@@ -195,13 +195,13 @@ What each flag does:
 
 | Flag | Meaning |
 |---|---|
-| `-a 1` | alt setting 1 = the **upgrade** partition. Alt 0 is the factory/Safe Mode image — **never write to alt 0**, that is your recovery path. |
+| `-a 1` | alt setting 1 = the **upgrade** partition. Alt 0 is the factory/Safe Mode image - **never write to alt 0**, that is your recovery path. |
 | `-D <file>` | download (host → device), i.e. write this firmware |
 | `-e` | detach afterwards |
 | `-R` | reset the device when finished, so it re-enumerates on the new firmware |
 
 Confirm the alt number against `dfu-util -l` output rather than trusting `1`
-blindly — if the listing shows the upgrade interface at a different alt, use
+blindly - if the listing shows the upgrade interface at a different alt, use
 that number.
 
 The transfer takes a few seconds. **Do not unplug anything until dfu-util
@@ -233,7 +233,7 @@ dmesg | tail -30
 aplay -l
 #   Expect exactly one card, e.g.
 #     card 0: Flex [ReSpeaker Flex], device 0: USB Audio [USB Audio]
-#   WRITE DOWN the short name in square brackets — it goes into
+#   WRITE DOWN the short name in square brackets - it goes into
 #   /etc/asound.conf as hermit.card. Use the NAME, not the index: USB
 #   enumeration order is not stable across reboots.
 
@@ -241,7 +241,7 @@ aplay -l
 arecord -l
 #   Expect the same card listed for capture.
 
-# 5.5  THE IMPORTANT ONE — what does it actually support?
+# 5.5  THE IMPORTANT ONE - what does it actually support?
 arecord -D hw:CARD=Flex,0 --dump-hw-params -d 1 /dev/null
 aplay   -D hw:CARD=Flex,0 --dump-hw-params /dev/zero
 #   (substitute your card's short name for "Flex")
@@ -254,11 +254,11 @@ consequential piece of information in the whole bring-up:
   - 2 → correct, you flashed the 2-channel USB firmware.
   - 6 → you flashed the 6-channel variant. Go back to §3 and reflash.
   - 1 → wrong variant; you have no AEC reference channel. Reflash.
-- **RATE** — this is the card's native sample rate. Record it. It determines
+- **RATE** - this is the card's native sample rate. Record it. It determines
   whether the TTS provider is asked for 16 kHz or 48 kHz PCM, whether ALSA
   `plug` has to resample for librespot and mpv, and what goes in the
   `hermit.rate` line of `/etc/asound.conf`.
-- **FORMAT** — normally `S16_LE`. If the card only offers `S32_LE`, update
+- **FORMAT** - normally `S16_LE`. If the card only offers `S32_LE`, update
   `hermit.format` in `/etc/asound.conf` to match.
 
 Then a five-second real recording, speaking normally at about 50 cm:
@@ -278,7 +278,7 @@ these numbers and nobody wants to plug the hardware back in to re-measure.
 
 ## 6. Troubleshooting
 
-### Nothing enumerates — no card in `aplay -l` / `arecord -l`
+### Nothing enumerates - no card in `aplay -l` / `arecord -l`
 
 The overwhelmingly likely cause, before the flash, is simply that the board is
 still on I2S firmware. That is the entire point of §1. Re-read it.
@@ -289,7 +289,7 @@ After a successful flash, work down this list:
    board. `dmesg | tail` says nothing at all when you plug it in? Cable.
 2. **Power.** See "USB power" below.
 3. **Port.** Try the other USB ports; prefer the USB 2.0 ports (the black ones)
-   for audio — USB 3.0 controllers on the Pi 4 have caused enumeration quirks
+   for audio - USB 3.0 controllers on the Pi 4 have caused enumeration quirks
    with UAC 2.0 devices.
 4. **Did provisioning hide it?** `provision.sh` blacklists `snd_bcm2835` and
    sets `dtparam=audio=off` so the Flex is the only card. That should never
@@ -320,7 +320,7 @@ This is why Safe Mode lives in a separate factory partition, and why you never
 write to alt 0. Even a completely corrupt upgrade image cannot stop you getting
 back in:
 
-1. Unplug **all** power — USB and the separate 5 V / 12 V input if you are
+1. Unplug **all** power - USB and the separate 5 V / 12 V input if you are
    using it. Wait five seconds. The button is sampled at power-on only.
 2. Hold **BOOT**, reconnect power, hold ~2 s, release.
 3. `dfu-util -l` must list a DFU interface. If it does not, try holding for
@@ -329,7 +329,7 @@ back in:
 4. Reflash per §4.
 
 If `dfu-util -l` never lists anything from any host, on any cable, with the
-board powered from its own supply, then it is a hardware fault — stop and
+board powered from its own supply, then it is a hardware fault - stop and
 contact Seeed rather than trying more firmware.
 
 ### `dfu-util` errors

@@ -1,8 +1,8 @@
 //! Music: Spotify (via librespot + Web API) and internet radio (via mpv).
 //!
 //! One controller owns both backends so ducking, volume and transport commands
-//! behave identically whichever is playing. Both feed the same ALSA device — the
-//! XVF3800 — which is what keeps hardware AEC fed with a loopback reference.
+//! behave identically whichever is playing. Both feed the same ALSA device - the
+//! XVF3800 - which is what keeps hardware AEC fed with a loopback reference.
 
 pub mod mpv;
 pub mod spotify;
@@ -46,7 +46,7 @@ pub struct MusicController {
     /// Serializes state transitions with their asynchronous backend volume write.
     volume_transition: tokio::sync::Mutex<()>,
     /// Speech-volume cell shared with AudioPlayer (set via attach_speech_volume).
-    /// "Volume" means the whole speaker — TTS included — not just music.
+    /// "Volume" means the whole speaker - TTS included - not just music.
     speech_volume: std::sync::OnceLock<std::sync::Arc<std::sync::atomic::AtomicU8>>,
     duck_db: f32,
 }
@@ -147,7 +147,7 @@ impl MusicController {
     fn spotify(&self) -> Result<&SpotifyClient> {
         self.spotify.as_ref().ok_or_else(|| {
             anyhow::anyhow!(
-                "Spotify is not configured — set SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET and \
+                "Spotify is not configured - set SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET and \
                  SPOTIFY_REFRESH_TOKEN in /etc/hermit/hermit.env"
             )
         })
@@ -226,7 +226,7 @@ impl MusicController {
                 Err(e) => {
                     // Spotify accepted but produced no audio (the audio-key DRM
                     // refusal), or search/playback failed outright. Don't leave
-                    // the user in silence — fall through to YouTube via mpv.
+                    // the user in silence - fall through to YouTube via mpv.
                     tracing::warn!(error = %e, query, "spotify failed; falling back to youtube");
                 }
             }
@@ -265,7 +265,7 @@ impl MusicController {
         // rather than erroring the loadfile command, so loadfile's Ok() proves
         // nothing by itself. The window is generous because it must cover the
         // WHOLE resolve on a Pi 4: yt-dlp's search + JSON dump alone measured
-        // ~10-11 s there, and mpv still has to open the stream after that — a
+        // ~10-11 s there, and mpv still has to open the stream after that - a
         // 15 s ceiling was killing playback moments before first audio.
         let mut last: Option<f64> = None;
         for _ in 0..60 {
@@ -381,7 +381,7 @@ impl MusicController {
             Source::Spotify => self.spotify()?.next().await,
             // Skipping a live radio stream is meaningless; say so rather than
             // silently doing nothing.
-            Source::Radio => bail!("that's a live radio stream — there's no next track"),
+            Source::Radio => bail!("that's a live radio stream - there's no next track"),
             Source::None => bail!("nothing is playing"),
         }
     }
@@ -389,7 +389,7 @@ impl MusicController {
     pub async fn previous(&self) -> Result<()> {
         match self.source().await {
             Source::Spotify => self.spotify()?.previous().await,
-            Source::Radio => bail!("that's a live radio stream — there's no previous track"),
+            Source::Radio => bail!("that's a live radio stream - there's no previous track"),
             Source::None => bail!("nothing is playing"),
         }
     }

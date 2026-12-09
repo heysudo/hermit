@@ -3,7 +3,7 @@
 //!
 //! The memory firewall keeps raw tool output out of *memory*. But a poisoned
 //! web page can transit the model's own answer, be distilled into a skill, and
-//! land in every future system prompt as "RELEVANT SKILLS" — a persistence
+//! land in every future system prompt as "RELEVANT SKILLS" - a persistence
 //! channel the firewall structurally cannot see. The defense is quarantine:
 //! model-drafted skills are written to `<data_dir>/skills-pending/`, which is
 //! never indexed; only skills a human moved into `<config_dir>/skills/` are.
@@ -88,7 +88,7 @@ fn operator_promotion_is_the_only_path_into_recall() {
     )
     .unwrap();
 
-    // A human reviews the draft and moves it into the live dir — the exact
+    // A human reviews the draft and moves it into the live dir - the exact
     // gesture provision.sh documents. Only THEN does indexing pick it up.
     let live = cfg.config_dir().join("skills");
     std::fs::create_dir_all(&live).unwrap();

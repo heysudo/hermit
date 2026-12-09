@@ -1,4 +1,4 @@
-# Wake-word models — "Hey Sudo"
+# Wake-word models - "Hey Sudo"
 
 Three ONNX graphs, run in sequence by `src/speech/wake_onnx.rs`:
 
@@ -9,7 +9,7 @@ Three ONNX graphs, run in sequence by `src/speech/wake_onnx.rs`:
 | `hey_sudo.onnx` | **trained by this project** with livekit-wakeword | (1,16,96) -> score |
 
 `hey_sudo.onnx` is 97 KB / 18,721 parameters. The other two are the unmodified
-upstream feature extractors that the classifier was trained against — swapping them
+upstream feature extractors that the classifier was trained against - swapping them
 for different versions will silently wreck accuracy.
 
 Deployed to `/opt/hermit/models/` (override with `HERMIT_MODEL_DIR`).

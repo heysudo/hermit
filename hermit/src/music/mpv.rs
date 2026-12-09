@@ -5,7 +5,7 @@
 //! command.
 //!
 //! A fresh connection is opened per command rather than held open. On a unix socket
-//! that costs tens of microseconds — irrelevant against the 50 ms fast-path budget —
+//! that costs tens of microseconds - irrelevant against the 50 ms fast-path budget - 
 //! and it means an mpv crash-and-restart heals automatically instead of leaving us
 //! holding a dead socket.
 
@@ -183,7 +183,7 @@ mod tests {
                         return;
                     }
                     let req: Value = serde_json::from_str(&line).unwrap();
-                    // Emit an unsolicited event first — the client must skip it.
+                    // Emit an unsolicited event first - the client must skip it.
                     let _ = w.write_all(b"{\"event\":\"playback-restart\"}\n").await;
                     let mut resp = responder(&req["command"]);
                     resp["request_id"] = json!(1);

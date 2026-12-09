@@ -1,6 +1,6 @@
 //! Front ends and the shared turn handler.
 //!
-//! Every input surface — CLI, local WebSocket, voice — funnels into
+//! Every input surface - CLI, local WebSocket, voice - funnels into
 //! [`Gateway::handle`], so routing, memory, tool policy and the metrics line behave
 //! identically no matter how a request arrived. Telegram/Discord adapters would slot
 //! in here as additional front ends; they are deliberately not built (spec §4.1).
@@ -55,7 +55,7 @@ pub struct Gateway {
 impl Gateway {
     // Eight arguments, and clippy is right to notice. A builder would be the usual
     // answer, but this is called exactly once from main() and every field is a
-    // distinct subsystem handle — grouping them into a struct just to unpack it
+    // distinct subsystem handle - grouping them into a struct just to unpack it
     // again would add a type without removing anything.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
@@ -115,7 +115,7 @@ impl Gateway {
     }
 
     /// Like [`Self::handle`], with an optional per-turn TTS language override
-    /// (already in the TTS provider's code set — Odia is `od-IN` here). Voice
+    /// (already in the TTS provider's code set - Odia is `od-IN` here). Voice
     /// turns pass the language the STT detected so the reply is spoken in the
     /// language the user used; `None` keeps the configured default voice.
     pub async fn handle_in_language(
@@ -154,7 +154,7 @@ impl Gateway {
             }
             let speech_completed =
                 speak && self.speak_once_in(&answer, reply_lang.as_deref()).await;
-            // Device commands are conversational too — record them so "turn it up"
+            // Device commands are conversational too - record them so "turn it up"
             // followed by "actually, back down" has context.
             let _ = self.store.record_message("user", utterance);
             let _ = self.store.record_message("assistant", &answer);
@@ -264,7 +264,7 @@ impl Gateway {
             Ok(a) => a,
             Err(e) => {
                 tracing::error!(error = ?e, "turn failed");
-                let msg = "Sorry — something went wrong handling that.".to_string();
+                let msg = "Sorry - something went wrong handling that.".to_string();
                 if let Some(tx) = &text {
                     let _ = tx.send(msg.clone());
                 }
@@ -305,7 +305,7 @@ impl Gateway {
             Ok(msg) => msg,
             Err(e) => {
                 tracing::warn!(error = %e, ?cmd, "device command failed");
-                // Speak the reason — "there's no next track on live radio" is a
+                // Speak the reason - "there's no next track on live radio" is a
                 // useful answer, not an error to swallow.
                 format!("{e}")
             }
@@ -362,7 +362,7 @@ impl Gateway {
         if cfg.research.speak_on_complete {
             let _guard = self.turn_lock.lock().await;
             self.speak_once(&format!(
-                "About {} — {}",
+                "About {} - {}",
                 announcement.about, announcement.text
             ))
             .await;

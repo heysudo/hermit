@@ -2,12 +2,12 @@
 //!
 //! Three jobs, all off the hot path and all lowest priority:
 //!
-//! 1. **Nudges** — every 6 turns or 60 s idle, send the recent user/assistant turns
+//! 1. **Nudges** - every 6 turns or 60 s idle, send the recent user/assistant turns
 //!    to Cerebras with an extraction prompt and store what comes back as facts.
-//! 2. **Skill distillation** — after a successful multi-step tool run, write a
+//! 2. **Skill distillation** - after a successful multi-step tool run, write a
 //!    procedural DRAFT to `<data_dir>/skills-pending/` for operator review
 //!    (quarantined; see [`ReflectionWorker::distill_skill`]).
-//! 3. **Nightly consolidation** — summarize sessions, rewrite `core.md`, decay
+//! 3. **Nightly consolidation** - summarize sessions, rewrite `core.md`, decay
 //!    importance, prune. Keeps the prompt and the index bounded forever.
 //!
 //! # Firewall (spec §9.4, LOCKED)
@@ -374,7 +374,7 @@ impl ReflectionWorker {
 }
 
 // ---------------------------------------------------------------------------
-// Extraction parsing — the sole producer of ReflectionBatch
+// Extraction parsing - the sole producer of ReflectionBatch
 // ---------------------------------------------------------------------------
 
 /// Parse the extraction model's strict-JSON output into a [`ReflectionBatch`].
@@ -386,8 +386,8 @@ impl ReflectionWorker {
 ///   "retire": [ 7 ] }
 /// ```
 ///
-/// Tolerant of the two things models actually do wrong — wrapping JSON in a
-/// markdown fence, and emitting prose around it — but not of arbitrary content:
+/// Tolerant of the two things models actually do wrong - wrapping JSON in a
+/// markdown fence, and emitting prose around it - but not of arbitrary content:
 /// anything that is not a well-formed object is rejected rather than guessed at.
 pub fn parse_extraction(raw: &str) -> Result<ReflectionBatch> {
     let json = extract_json_object(raw)
@@ -508,7 +508,7 @@ fn extract_json_object(raw: &str) -> Option<String> {
 }
 
 /// Where model-drafted skills wait for human review. Under the daemon's
-/// writable data dir — never under config, which stays read-only to the
+/// writable data dir - never under config, which stays read-only to the
 /// daemon on provisioned hardware, and never indexed into recall.
 pub fn skill_quarantine_dir(cfg: &Config) -> std::path::PathBuf {
     cfg.paths.data_dir.join("skills-pending")

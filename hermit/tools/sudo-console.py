@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sudo-console — live HERMIT operator TUI.
+"""sudo-console - live HERMIT operator TUI.
 
 No third-party dependencies. Reads the daemon's tmpfs telemetry and writes one
 small control file; privileged lifecycle actions go through a fixed root-owned

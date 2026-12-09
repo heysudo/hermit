@@ -1,16 +1,16 @@
 //! Pipeline → console decoupling.
 //!
 //! The daemon writes small JSON files to tmpfs; the operator TUI (`tools/sudo-console`)
-//! tails them. The interface is one-way by construction — the daemon never depends on
-//! a console being present — with a single inbound exception: `control.json`, where
+//! tails them. The interface is one-way by construction - the daemon never depends on
+//! a console being present - with a single inbound exception: `control.json`, where
 //! the console can set `mic_muted` / `speaker_muted`. A missing or unreadable control
 //! file means "no overrides", so a crashed console leaves nothing muted.
 //!
 //! Files (under `HERMIT_STATE_DIR`, default `/run/hermit-console`):
-//! - `telemetry/live.json` — 8 Hz heartbeat + meters: wake score, mic RMS, flags. Stale file
+//! - `telemetry/live.json` - 8 Hz heartbeat + meters: wake score, mic RMS, flags. Stale file
 //!   (>3 s) = daemon gone; the console renders that as DEAD.
-//! - `telemetry/events.jsonl` — append-only ring of structured events.
-//! - `control/control.json` — console → daemon lease: mute flags + timestamp.
+//! - `telemetry/events.jsonl` - append-only ring of structured events.
+//! - `control/control.json` - console → daemon lease: mute flags + timestamp.
 //!
 //! Telemetry must never disturb the hot path: every write is throttled, atomic
 //! (tmp + rename), and swallows errors.

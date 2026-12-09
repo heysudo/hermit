@@ -13,19 +13,19 @@ One Rust binary · five tools · four-layer memory · hardware echo cancellation
 ---
 
 HERMIT is the reference build of the Sudo agent harness: a headless voice
-assistant engineered around one number — the silence between "you stop
+assistant engineered around one number - the silence between "you stop
 talking" and "it starts answering". Every architectural decision in this
 repository is downstream of that latency budget.
 
 It runs on a Raspberry Pi 4 with 1 GB of RAM, a reSpeaker XVF3800 mic array,
 and a 3 W speaker. It wakes on "Hey Sudo", answers in Hindi, Odia, or English,
-plays All India Radio and Spotify, and remembers what matters — while fitting
+plays All India Radio and Spotify, and remembers what matters - while fitting
 the entire agent, wake word included, in a single 9 MB binary.
 
 ![HERMIT architecture](docs/architecture.svg)
 
 The shape of the system, in one sentence: hardware does the signal processing,
-one Rust binary does the agent, rented cloud does the intelligence — and
+one Rust binary does the agent, rented cloud does the intelligence - and
 everything between microphone and speaker streams.
 
 ## Measured performance
@@ -49,14 +49,14 @@ first byte in 497 ms p50, the daemon's pooled warm connection in 366 ms.
 
 | | |
 | --- | --- |
-| `hermit/src/router.rs` | Regex fast path: pause, volume, named radio — answered in ~1 ms with no LLM call |
+| `hermit/src/router.rs` | Regex fast path: pause, volume, named radio - answered in ~1 ms with no LLM call |
 | `hermit/src/orchestrator.rs` | The turn loop, with a *hard* two-round tool cap (schema-starved final round, stray calls dropped) |
 | `hermit/src/memory/` | SQLite + FTS5 (BM25, no embedding model) behind a structural write firewall |
-| `hermit/src/speech/` | Streaming STT/TTS over persistent websockets, sentence chunker, and the project's own "Hey Sudo" wake word — a 3-graph ONNX pipeline ported from the Python reference and verified numerically against it |
+| `hermit/src/speech/` | Streaming STT/TTS over persistent websockets, sentence chunker, and the project's own "Hey Sudo" wake word - a 3-graph ONNX pipeline ported from the Python reference and verified numerically against it |
 | `hermit/src/audio/` | Single-card ALSA path with instant barge-in flush and AEC keepalive |
 | `hermit/src/music/` | mpv IPC for internet radio (232-station Akashvani catalogue) + Spotify via librespot |
 | `hermit/tools/sudo-console.py` | Dependency-free curses operator console: live meters, transcripts, mute leases, volume |
-| `hermit/deploy/` | provision.sh, systemd units, scoped sudoers, ALSA config — the full device story |
+| `hermit/deploy/` | provision.sh, systemd units, scoped sudoers, ALSA config - the full device story |
 
 ## Quick start
 
@@ -102,7 +102,7 @@ web pages. The interesting defenses, all acceptance-tested:
 - **Skill quarantine.** Model-distilled skills land in
   `/var/lib/hermit/skills-pending/`, which is never indexed into prompts. A
   human moves a reviewed draft into the root-owned config dir to activate it
-  (`tests/skill_quarantine.rs` proves drafts can't reach recall) — closing the
+  (`tests/skill_quarantine.rs` proves drafts can't reach recall) - closing the
   second-order injection path where a poisoned page transits the model's own
   answer into persistent instructions.
 - **No shell anywhere.** The one child process (piper TTS) gets text via
@@ -128,7 +128,7 @@ reflection reads. `tests/memory_firewall.rs` proves it with a poisoned page.
 akashvani cuttack" resolve by regex against configured stations in about a
 millisecond. The LLM is for questions, not for switches.
 
-**One sound card, on purpose.** Every audio source — speech, radio, Spotify —
+**One sound card, on purpose.** Every audio source - speech, radio, Spotify - 
 sums through the XVF3800, so the hardware echo canceller always has its
 loopback reference. That is what lets the wake word interrupt music. The
 console's mutes are TTL leases (a crashed console can never leave the device
@@ -140,12 +140,12 @@ corpus, retrieves as well as a small embedder would.
 
 **Nothing heavy in the hot path.** No Python or Node between microphone and
 speaker, no PipeWire/PulseAudio (plain ALSA), no Docker on the Pi, no local
-models beyond the wake word, and no compiling on the Pi — its 1 GB is spoken
+models beyond the wake word, and no compiling on the Pi - its 1 GB is spoken
 for. These are locked positions, not defaults to tune.
 
 ## Hermit and Hermes Agent
 
-Hermit is not a fork of [Hermes Agent](https://hermes-agent.nousresearch.com) — it
+Hermit is not a fork of [Hermes Agent](https://hermes-agent.nousresearch.com) - it
 is the same agent idea rebuilt for a device that must answer out loud in under a
 second. Hermes Agent is the general brain; Hermit is the ears and mouth.
 
@@ -153,7 +153,7 @@ second. Hermes Agent is the general brain; Hermit is the ears and mouth.
 | --- | --- | --- |
 | Form | one ~9 MB Rust binary, single process | Python framework, many subsystems |
 | Home | a passively cooled 1 GB Pi, always listening | desktop or server, invoked on demand |
-| Optimized for | **latency** — wake word to first audio under 1.2 s | **capability** — depth, breadth, correctness |
+| Optimized for | **latency** - wake word to first audio under 1.2 s | **capability** - depth, breadth, correctness |
 | Interface | microphone and speaker: wake word, earcons, streamed TTS | chat, files, editors, GUI panes |
 | Tools | five, behind a regex fast path and a two-round cap | hundreds, plus MCP servers, subagents, cron |
 | A turn is | one question, one spoken answer, then silence | possibly an hour of autonomous multi-step work |
@@ -164,7 +164,7 @@ tools → model → streamed answer), the same hosted models underneath, skills
 loaded from a config directory, a persistent memory store with a reflection
 pass, a gateway abstraction over front ends, and a persona defined in config
 rather than code. Hermit is what remains when that design is reduced to only
-what can run in milliseconds on a $50 board — and rewritten in Rust so it does.
+what can run in milliseconds on a $50 board - and rewritten in Rust so it does.
 
 ## Operator console
 
@@ -174,7 +174,7 @@ what can run in milliseconds on a $50 board — and rewritten in Rust so it does
 RMS and wake-score meters, interim transcripts, the running conversation, and
 guarded lifecycle controls (`m` mic, `s` speaker, `-`/`+` volume, `r`/`b`/`p`
 restart/reboot/poweroff behind a y-confirm and a narrowly scoped sudoers
-helper — the TUI itself never holds root).
+helper - the TUI itself never holds root).
 
 ## Contributing
 
@@ -186,10 +186,10 @@ Genuinely open work, roughly by size:
 
 | Area | What needs doing | Why it's interesting |
 | --- | --- | --- |
-| **Indic wake word** | Retrain `hey_sudo.onnx` on Indian-accented positives + music-in-background negatives | Current model is trained on US-English synthetic voices; that gap — not tuning — is the remaining wake-word ceiling |
+| **Indic wake word** | Retrain `hey_sudo.onnx` on Indian-accented positives + music-in-background negatives | Current model is trained on US-English synthetic voices; that gap - not tuning - is the remaining wake-word ceiling |
 | **Direction-gated wake** | Wire the XVF3800's on-chip DoA (`tools/xvf3800/xvf.py` already reads it) into the Rust detector | Lets the device reject "speech coming from its own speaker" and accept follow-ups only from the direction you spoke from |
 | **Spotify resilience** | Harden librespot failure/stall handling beyond the progress gate | Key-service refusals are upstream and account-dependent; graceful degradation is our job |
-| **ALSA `capture_ref`** | Fix the channel-1 tap (`ttable` order or `dsnoop` `bindings`) | Small, self-contained, genuinely unsolved — the failed attempts are recorded in [Known issues / open items](CLAUDE.md#known-issues--open-items) |
+| **ALSA `capture_ref`** | Fix the channel-1 tap (`ttable` order or `dsnoop` `bindings`) | Small, self-contained, genuinely unsolved - the failed attempts are recorded in [Known issues / open items](CLAUDE.md#known-issues--open-items) |
 | **Packaging** | Container image or nix flake that reproduces the arm64 build | Lowers the bar from "install Colima and a cross toolchain" to one command |
 | **Docs** | A 60-second demo video, and translated quick-starts | The repo has no recording of the device actually talking |
 
@@ -199,12 +199,12 @@ keys, and the `sudo-console` TUI.
 Ground rules that make a PR easy to accept:
 
 - `cargo test` and `cargo clippy --all-targets -- -D warnings` must pass, and
-  `scripts/build-pi.sh` must build — two past bugs existed *only* in the
+  `scripts/build-pi.sh` must build - two past bugs existed *only* in the
   `--features pi` code and were invisible to host tests.
 - Tests are the spec here. Behaviour that matters has an acceptance test; a PR
   that changes behaviour should change or add one.
 - Don't add dependencies to the hot path, don't add a sixth tool, and don't
-  break the single-sound-card topology — those are load-bearing, and the
+  break the single-sound-card topology - those are load-bearing, and the
   reasoning is in `hermit/README.md` and `CLAUDE.md`.
 - Secrets never go in the repo. `.env.example` is the only env file that may be
   committed.
@@ -218,7 +218,7 @@ duplicates work.
   upstream librespot ↔ Spotify key-service behaviour.
 - Apple Music cannot be driven by an agent on Linux; AirPlay push works, agent
   control does not.
-- This is a 16 kHz voice pipeline into a 3 W mono driver — engineered for
+- This is a 16 kHz voice pipeline into a 3 W mono driver - engineered for
   speech, news, and casual listening, not hi-fi. The single-card topology is
   load-bearing (it is the AEC reference); do not "fix" it.
 - Turbo web search covers English and Japanese; other Latin-script languages
@@ -239,6 +239,6 @@ hermit/          the agent: source, config, deploy, docs, tools
 CLAUDE.md        agent-facing repo instructions
 ```
 
-A deeper technical README — including hardware findings like the XVF3800's
-playback-slaved capture clock and measured AEC suppression — lives in
+A deeper technical README - including hardware findings like the XVF3800's
+playback-slaved capture clock and measured AEC suppression - lives in
 [`hermit/README.md`](hermit/README.md).

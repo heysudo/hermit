@@ -2,7 +2,7 @@
 //!
 //! Device commands are matched by a precompiled regex table and executed directly.
 //! They NEVER touch the LLM. The whole match is a handful of regex scans over a
-//! short string — microseconds, against a 50 ms budget that is really dominated by
+//! short string - microseconds, against a 50 ms budget that is really dominated by
 //! the mpv/librespot IPC round trip downstream.
 //!
 //! Ordering matters: more specific patterns are tried first ("stop the music"
@@ -37,7 +37,7 @@ pub enum DeviceCommand {
     PlaySpotify(String),
     /// Play a named internet-radio station.
     PlayStation(String),
-    /// Local clock — answering this from the LLM would be absurd.
+    /// Local clock - answering this from the LLM would be absurd.
     TimeOfDay,
     /// What is currently playing.
     NowPlaying,
@@ -114,7 +114,7 @@ re!(
     R_PLAY_STATION,
     r"^play (?:the )?(.+?) (?:on (?:the )?)?(?:radio|station|stream)$"
 );
-// "play <station name>" where the name resolves against stations.toml — handled by
+// "play <station name>" where the name resolves against stations.toml - handled by
 // the caller via `station_names`, since we cannot know the map here.
 re!(R_PLAY_ANY, r"^play (?:some |the )?(.+)$");
 

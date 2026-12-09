@@ -1,4 +1,4 @@
-//! `background_research` — the escape hatch from the 2-round interactive cap.
+//! `background_research` - the escape hatch from the 2-round interactive cap.
 //!
 //! When the model wants more than two tool rounds, or the user says "research this",
 //! the orchestrator acknowledges in one line and hands the question here. This
@@ -34,7 +34,7 @@ pub struct Announcement {
     pub about: String,
 }
 
-/// Tools available to the researcher — deliberately a subset.
+/// Tools available to the researcher - deliberately a subset.
 fn research_schemas() -> Vec<crate::llm::ToolDef> {
     crate::tools::schemas()
         .into_iter()
@@ -161,7 +161,7 @@ impl ResearchWorker {
     /// One streamed round, collected into (text, tool_calls).
     ///
     /// Streaming rather than `complete()` even off the hot path, so the round shares
-    /// exactly one code path with the interactive orchestrator — including tool-call
+    /// exactly one code path with the interactive orchestrator - including tool-call
     /// reassembly, which is the fiddly part.
     async fn one_round(&self, req: ChatRequest) -> Result<(String, Vec<ToolCall>)> {
         let mut rx = self.ctx.llm.stream(req).await?;

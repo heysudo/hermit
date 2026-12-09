@@ -1,4 +1,4 @@
-//! `fetch_page` — Firecrawl scrape.
+//! `fetch_page` - Firecrawl scrape.
 //!
 //! Verified against docs.firecrawl.dev (2026-08):
 //!   POST https://api.firecrawl.dev/v2/scrape
@@ -6,7 +6,7 @@
 //!   body: { url, formats: ["markdown"], onlyMainContent: true }
 //!   response: { success, data: { markdown, metadata: { title, ... } } }
 //!
-//! Only invoked when the model explicitly needs a full page — search excerpts
+//! Only invoked when the model explicitly needs a full page - search excerpts
 //! answer most questions on their own and cost a tenth as much latency.
 
 use anyhow::{Context, Result, bail};
@@ -134,7 +134,7 @@ fn normalize_url(url: &str) -> Result<String> {
     }
 
     // Reject ANY other scheme, including the schemeless-authority forms that have
-    // no "://" at all — `data:text/html,...`, `javascript:...`, `mailto:...`.
+    // no "://" at all - `data:text/html,...`, `javascript:...`, `mailto:...`.
     // Matching on "://" alone would let those through to the bare-domain branch
     // below and produce `https://data:text/html,...`.
     let scheme_end = lowered.find(':').filter(|&i| {

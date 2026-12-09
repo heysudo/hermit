@@ -53,7 +53,7 @@ echo "XVF3800 / reSpeaker candidates:"
 lsusb | grep -iE "2886|seeed|respeaker|xmos|20b1" || echo "  (none matching 2886:*, seeed, respeaker, xmos, 20b1:*)"
 echo
 if lsusb | grep -q "2886:001a"; then
-  echo "NOTE: 2886:001a is the DFU/bootloader ID — the board is in DFU mode right now."
+  echo "NOTE: 2886:001a is the DFU/bootloader ID - the board is in DFU mode right now."
 fi
 
 hr "ALSA cards"
@@ -125,7 +125,7 @@ if c1 and r0 > 0:
     print(f"suppression: {20*math.log10(r1/r0):.1f} dB  (pass if > ~15 dB)")
 PY
     fi
-    echo "recording kept at $T-rec.wav — scp it back and listen if the numbers are ambiguous."
+    echo "recording kept at $T-rec.wav - scp it back and listen if the numbers are ambiguous."
   else
     echo "recording failed"
   fi

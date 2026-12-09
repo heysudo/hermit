@@ -1,5 +1,5 @@
 ##############################################################################
-# HERMIT — timer for the nightly memory consolidation pass.
+# HERMIT - timer for the nightly memory consolidation pass.
 #
 #   systemctl enable --now hermit-consolidate.timer
 #   systemctl list-timers hermit-consolidate.timer   # when does it next fire?
@@ -21,7 +21,7 @@ OnCalendar=*-*-* 04:00:00
 # Spread the LLM calls over a few minutes. Three reasons: it stops a fleet of
 # these devices hitting the provider on the same second, it keeps the 04:00
 # wake-up from colliding with every other cron-shaped job on the box, and it
-# applies to the Persistent= catch-up below too — so a run triggered by boot
+# applies to the Persistent= catch-up below too - so a run triggered by boot
 # gets up to five minutes for the network, NTP and the daemon to settle rather
 # than firing the instant the timer unit starts.
 RandomizedDelaySec=300

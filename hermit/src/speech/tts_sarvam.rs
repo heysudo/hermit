@@ -1,4 +1,4 @@
-//! Sarvam Bulbul v3 streaming TTS — every spoken word the device produces.
+//! Sarvam Bulbul v3 streaming TTS - every spoken word the device produces.
 //!
 //! # Wire protocol (verified against the live API, not the docs)
 //!
@@ -63,7 +63,7 @@ impl SarvamTts {
     /// Build the socket URL.
     ///
     /// `send_completion_event=true` is REQUIRED. Without it Sarvam streams the
-    /// audio and then goes silent forever — no completion frame, no close — so a
+    /// audio and then goes silent forever - no completion frame, no close - so a
     /// reader waiting for end-of-utterance hangs until its timeout. Verified live:
     /// with the flag, `{"type":"event","data":{"event_type":"final"}}` arrives
     /// ~220ms after the last audio chunk.
@@ -157,7 +157,7 @@ impl SarvamTts {
 
         // Everything sent is recorded so a dead socket costs a redial, not the
         // turn. Two failure shapes, both observed live within one minute:
-        //   1. Sarvam closed the socket but TCP writes still "succeed" locally —
+        //   1. Sarvam closed the socket but TCP writes still "succeed" locally - 
         //      config/text/flush all send, the first read returns Close, and the
         //      utterance ends Ok with ZERO audio (the silent turn).
         //   2. The write itself fails ("sending sarvam tts config") because the
@@ -452,7 +452,7 @@ mod tests {
 
     #[test]
     fn final_event_frame_ends_the_utterance() {
-        // The live completion frame — not "done"/"complete", which the docs imply.
+        // The live completion frame - not "done"/"complete", which the docs imply.
         let raw = r#"{"type":"event","data":{"event_type":"final"}}"#;
         assert!(
             matches!(parse_tts_frame(raw), TtsFrame::Done),

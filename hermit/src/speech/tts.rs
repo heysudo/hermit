@@ -57,7 +57,7 @@ pub enum Tts {
     /// Boxed: the held websocket makes this variant ~10x the others.
     Sarvam(Box<SarvamTts>),
     Piper(PiperTts),
-    /// No provider configured — text-only operation.
+    /// No provider configured - text-only operation.
     Disabled,
 }
 
@@ -243,7 +243,7 @@ impl CartesiaTts {
             "language": "en",
             "context_id": context_id,
             "continue": continue_,
-            // The provider default is 3000ms — see config::validate.
+            // The provider default is 3000ms - see config::validate.
             "max_buffer_delay_ms": self.max_buffer_delay_ms,
         })
     }
@@ -789,7 +789,7 @@ mod tests {
     fn provider_selection_falls_back_rather_than_failing() {
         // Pure: `from_config_with` takes the key lookup as an argument instead
         // of reading process-global env. Tests run in parallel threads and
-        // concurrent setenv/getenv is a data race (unsafe in edition 2024) —
+        // concurrent setenv/getenv is a data race (unsafe in edition 2024) - 
         // it passes locally and aborts on a CI runner with different
         // scheduling.
         let mut cfg = crate::config::Config::default();

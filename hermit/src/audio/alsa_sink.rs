@@ -1,6 +1,6 @@
 //! ALSA playback backend (Linux only, `--features alsa-audio`).
 //!
-//! Opens the named PCM from `/etc/asound.conf` — `hermit_out` by default, which is
+//! Opens the named PCM from `/etc/asound.conf` - `hermit_out` by default, which is
 //! the dmix → route(stereo→mono) → softvol(ceiling) chain onto the XVF3800.
 //!
 //! Deliberately thin. All routing, downmixing and the speaker-protection volume
@@ -55,7 +55,7 @@ impl AlsaBackend {
 
             let actual = hwp.get_rate().unwrap_or(0);
             if actual != cfg.sample_rate {
-                // Not fatal — `plug` will resample — but it costs CPU and latency,
+                // Not fatal - `plug` will resample - but it costs CPU and latency,
                 // so it must be visible in the logs.
                 tracing::warn!(
                     requested = cfg.sample_rate,

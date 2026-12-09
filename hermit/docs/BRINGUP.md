@@ -1,4 +1,4 @@
-# HERMIT — Phase 0 hardware bring-up
+# HERMIT - Phase 0 hardware bring-up
 
 This is the checklist you work through with the hardware on the bench, before
 any of the daemon exists on the device. Every step has one command to run and
@@ -6,7 +6,7 @@ one explicit pass/fail criterion. Do them in order; later steps assume earlier
 ones passed.
 
 **Fill in the results table at the bottom as you go.** Later phases genuinely
-depend on those numbers — the native sample rate decides what PCM format we ask
+depend on those numbers - the native sample rate decides what PCM format we ask
 the TTS provider for, and the measured time-to-first-token decides how much
 latency budget the rest of the pipeline has. Re-measuring later means taking the
 enclosure apart.
@@ -16,8 +16,8 @@ enclosure apart.
 ## The topology, so nothing here is ambiguous
 
 The reSpeaker Flex XVF3800 in USB mode is the Pi's **one and only** sound card.
-Microphone capture and **all** playback — TTS, Spotify via librespot, internet
-radio via mpv — go through it. That is what keeps the XVF3800's hardware AEC
+Microphone capture and **all** playback - TTS, Spotify via librespot, internet
+radio via mpv - go through it. That is what keeps the XVF3800's hardware AEC
 supplied with a valid loopback reference, and that is what makes barge-in work:
 the wake word is still heard while music or TTS is playing.
 
@@ -35,7 +35,7 @@ not meant to be, and it is not to be "fixed" by changing any of the above.
 | Item | Note |
 |---|---|
 | Raspberry Pi 4 Model B, 1 GB | Raspberry Pi OS Lite **64-bit**, headless |
-| Official 5.1 V / 3 A PSU | not a phone charger — see step 6 |
+| Official 5.1 V / 3 A PSU | not a phone charger - see step 6 |
 | Ethernet cable | preferred over Wi-Fi for latency stability |
 | reSpeaker Flex XVF3800 Linear-4, "with XIAO ESP32S3" SKU | mic strip + core board over FPC |
 | DFRobot FIT0502 speaker | passive, 3 W, 8 Ω, JST PH2.0 |
@@ -45,19 +45,19 @@ not meant to be, and it is not to be "fixed" by changing any of the above.
 
 ---
 
-## Step 0 — Mechanical and power
+## Step 0 - Mechanical and power
 
 Do this before flashing, because it changes what the acoustic tests in step 4
 actually measure.
 
 **Mic strip.** Mount at the **front edge**, port slots facing the talker. The
 strip is 110 mm long with 33 mm microphone spacing; the ports are on the
-bottom/back face, so do not press that face flat against a solid panel — leave
+bottom/back face, so do not press that face flat against a solid panel - leave
 an air gap or cut matching slots.
 
 **Speaker.** Mount at the **far end** from the mic strip, and **mechanically
 decouple it** with foam or rubber grommets. Cone vibration conducted through
-the chassis into the mic PCB is structure-borne, not airborne — the XVF3800's
+the chassis into the mic PCB is structure-borne, not airborne - the XVF3800's
 AEC cannot cancel it, and it will show up as an unremovable noise floor when
 music plays. This is the single most common way to make step 4 fail for
 reasons that look like a firmware problem.
@@ -81,11 +81,11 @@ driven hard in a finished enclosure.
 
 ---
 
-## Step 1 — Flash the USB 2-channel firmware and confirm enumeration
+## Step 1 - Flash the USB 2-channel firmware and confirm enumeration
 
 The "with XIAO ESP32S3" SKU ships with **I2S firmware** and is **not visible as
 a USB audio device out of the box**. This is not optional and it is not a
-troubleshooting step — it is the first thing that must happen.
+troubleshooting step - it is the first thing that must happen.
 
 Full procedure: **`hermit/scripts/flash_notes.md`**. Summary:
 
@@ -93,7 +93,7 @@ Full procedure: **`hermit/scripts/flash_notes.md`**. Summary:
 sudo apt-get install -y dfu-util usbutils
 
 # Power off completely. Hold BOOT. Reconnect power. Hold ~2s. Release.
-# (Confirm the button against the Seeed wiki — revisions differ.)
+# (Confirm the button against the Seeed wiki - revisions differ.)
 
 dfu-util -l                       # must list a DFU interface, alt=1 = upgrade
 sudo dfu-util -R -e -a 1 -D ~/respeaker-fw/respeaker_flex_usb_l16k2ch_v1.0.3.bin
@@ -114,7 +114,7 @@ arecord -l            # expect the same card for capture
 ```
 
 - **PASS:** `aplay -l` and `arecord -l` each list exactly one card, and it is
-  the Flex. Write down the **short name in square brackets** — e.g. `Flex` from
+  the Flex. Write down the **short name in square brackets** - e.g. `Flex` from
   `card 0: Flex [ReSpeaker Flex], device 0: ...`. That name (not the index)
   goes into `hermit.card` in `/etc/asound.conf`; USB enumeration order is not
   stable across reboots, the name is.
@@ -129,7 +129,7 @@ Record: **card short name**.
 
 ---
 
-## Step 2 — Capabilities: what does the card actually support?
+## Step 2 - Capabilities: what does the card actually support?
 
 This is the most consequential measurement in Phase 0. Substitute your card's
 short name for `Flex` throughout.
@@ -155,7 +155,7 @@ Read three lines out of each dump and write them down:
 
 1. **What we ask the TTS provider for.** Cartesia and ElevenLabs will both
    return raw PCM at a requested rate. Asking for the card's native rate means
-   the bytes go from the socket to ALSA with **no resampling anywhere** — the
+   the bytes go from the socket to ALSA with **no resampling anywhere** - the
    lowest-latency and highest-quality path. Asking for the wrong one means
    `plug` resamples every TTS sentence on the Pi's CPU, on the hot path,
    forever.
@@ -165,12 +165,12 @@ Read three lines out of each dump and write them down:
      48000`. dmix then runs at 48 k natively.
 2. **Whether librespot and mpv need `plug` resampling.** Spotify decodes at
    44.1 kHz and most radio streams are 44.1 or 48 kHz. If the card is 16 kHz
-   only, every stream is resampled down — audible, unavoidable, and fine for
+   only, every stream is resampled down - audible, unavoidable, and fine for
    this speaker, but know that it is happening and that it costs CPU.
 3. **`hermit.rate` in `/etc/asound.conf`**, which sets the dmix/dsnoop slave
    rate. dmix does not resample; get this wrong and you pay for a pointless
    conversion on every stream.
-4. **The period/buffer sizes** in the same adjustment block — the file gives a
+4. **The period/buffer sizes** in the same adjustment block - the file gives a
    known-good pair for each rate. Uncomment the matching one.
 
 Now edit the top of `/etc/asound.conf` (and the copy in
@@ -187,7 +187,7 @@ the decision **"TTS provider will be asked for _____ Hz PCM"**.
 
 ---
 
-## Step 3 — Prove capture and playback
+## Step 3 - Prove capture and playback
 
 Run `provision.sh` first if you have not: it installs `/etc/asound.conf` and
 raises the XVF3800's playback level, which comes up far too quiet on Linux and
@@ -234,20 +234,20 @@ aplay -D hermit_out /usr/share/sounds/alsa/Front_Center.wav
 
 - **PASS:** a clean 440 Hz tone from the FIT0502, and intelligible speech from
   the WAV. No buzzing, no crackle, no clipping.
-- **FAIL, silence:** `alsamixer -c Flex` — raise `PCM-1` (or `PCM`) to 100 %
+- **FAIL, silence:** `alsamixer -c Flex` - raise `PCM-1` (or `PCM`) to 100 %
   and check nothing is muted; then `sudo alsactl store`. Confirm the speaker is
   on the **JST amplifier output of the core board**, not the aux jack.
 - **FAIL, distortion at moderate volume:** you are clipping the amp or
   overdriving the 3 W speaker. Confirm the softvol ceiling is in place:
   `amixer -c Flex sget "Hermit Master"` should exist and read 100 %, which is
   the **-2.5 dBFS** ceiling, not full scale. Compare against
-  `speaker-test -D hermit_raw ...` — `hermit_raw` bypasses the ceiling and
+  `speaker-test -D hermit_raw ...` - `hermit_raw` bypasses the ceiling and
   should be audibly louder. If they are the same volume, the softvol stage is
   not in the chain and the speaker is unprotected.
 
 ### 3d. Simultaneous open (dmix / dsnoop sanity)
 
-Three processes must be able to use the card at once — the daemon, librespot
+Three processes must be able to use the card at once - the daemon, librespot
 and mpv all will.
 
 ```bash
@@ -258,18 +258,18 @@ wait
 ```
 
 - **PASS:** all three run together; nothing reports "Device or resource busy".
-- **FAIL, "resource busy":** dmix/dsnoop are not being used — check for a typo
+- **FAIL, "resource busy":** dmix/dsnoop are not being used - check for a typo
   in `/etc/asound.conf`, and that nothing is opening `hw:` directly.
 
 ---
 
-## Step 4 — AEC sanity test (the one that decides whether barge-in works)
+## Step 4 - AEC sanity test (the one that decides whether barge-in works)
 
 This is the whole reason for the locked topology. If the XVF3800's hardware AEC
 is working, music played through the Flex is strongly suppressed in the
 processed capture channel, so the wake word engine still hears you over it. If
 it is not working, everything downstream appears to function and barge-in
-silently does not — the worst possible failure mode, because it only shows up
+silently does not - the worst possible failure mode, because it only shows up
 in real use.
 
 ### Method
@@ -284,7 +284,7 @@ cd /tmp
 # 1. Start music/noise on the speaker at a normal listening level.
 speaker-test -D hermit_out -c 2 -t pink > /dev/null 2>&1 &
 SPK=$!
-sleep 2                       # let AEC converge — it needs a moment
+sleep 2                       # let AEC converge - it needs a moment
 
 # 2. Record both channels at the same time, in silence.
 arecord -D hermit_in    -f S16_LE -r 16000 -c 1 -d 10 aec_processed.wav &
@@ -294,7 +294,7 @@ wait %2 %3
 kill $SPK 2>/dev/null
 ```
 
-(Music is a better test than pink noise if you have a WAV to hand — real
+(Music is a better test than pink noise if you have a WAV to hand - real
 program material is non-stationary, which is harder for an AEC. Use
 `aplay -D hermit_out music.wav &` in place of `speaker-test`.)
 
@@ -351,11 +351,11 @@ PY
 ### Note on channel 1
 
 Seeed's firmware line has shipped more than one meaning for channel 1 across
-revisions — some 2-channel builds put a second processed beam (an "ASR" output)
+revisions - some 2-channel builds put a second processed beam (an "ASR" output)
 there rather than the raw AEC reference. Confirm empirically which you have: if
 `aec_reference.wav` contains the music loudly, it is behaving as a reference.
 If *both* files are near-silent, channel 1 is a second processed stream on your
-firmware — in that case compare `aec_processed.wav` against a recording made
+firmware - in that case compare `aec_processed.wav` against a recording made
 with the same music playing but captured from `plughw:` channel 1 directly, or
 simply against the known playback level.
 
@@ -379,7 +379,7 @@ Record: **suppression in dB**, and **barge-in pass/fail**.
 
 ---
 
-## Step 5 — Measure real Cerebras time-to-first-token from the Pi
+## Step 5 - Measure real Cerebras time-to-first-token from the Pi
 
 Measured **from the Pi, on the real network**, not from your laptop. This is
 the number the entire latency budget is built on, and Wi-Fi vs Ethernet vs your
@@ -410,7 +410,7 @@ curl -sS -N -o /dev/null \
 ```
 
 With `"stream": true` and `-N` (no buffering), `time_starttransfer` is the time
-to the **first byte of the response body** — i.e. the first SSE chunk — which is
+to the **first byte of the response body** - i.e. the first SSE chunk - which is
 time-to-first-token. Without `stream`, the same field would measure the time to
 the *complete* answer and be meaningless here.
 
@@ -476,7 +476,7 @@ Record: **median cold TTFT, median warm TTFT, link type**.
 
 ---
 
-## Step 6 — Thermals under sustained load
+## Step 6 - Thermals under sustained load
 
 `provision.sh` pins the CPU governor to `performance`, which trades a few
 degrees for the removal of tens of milliseconds of governor ramp-up latency on
@@ -504,13 +504,13 @@ kill %1 %2 %3 %4
 vcgencmd get_throttled
 ```
 
-Reading `get_throttled` — it is a bitmask, and the high bits are sticky, i.e.
+Reading `get_throttled` - it is a bitmask, and the high bits are sticky, i.e.
 they record that something happened at some point since boot:
 
 | Bit | Meaning |
 |---|---|
 | `0x0` | nothing has ever happened. This is what you want. |
-| `0x1` | under-voltage **now** — power supply or cable |
+| `0x1` | under-voltage **now** - power supply or cable |
 | `0x4` | ARM frequency capped now |
 | `0x8` | soft temperature limit active now |
 | `0x10000` | under-voltage **has occurred** since boot |
@@ -550,13 +550,13 @@ are true and written down:
    `reasoning_effort=low`.
 
 If any of the three is not met, stop. Every phase after this one assumes all
-three, and debugging them later — through a daemon, a wake-word engine and a
-streaming TTS pipeline — is dramatically harder than debugging them here with
+three, and debugging them later - through a daemon, a wake-word engine and a
+streaming TTS pipeline - is dramatically harder than debugging them here with
 `arecord` and `curl`.
 
 ---
 
-## Results — session log (2026-08-18, reference device)
+## Results - session log (2026-08-18, reference device)
 
 Findings recorded live during bring-up. Anything still blank is genuinely not yet
 measured; do not treat a blank as a pass.
@@ -566,18 +566,18 @@ measured; do not treat a blank as a pass.
 | Field | Value | Note |
 |---|---|---|
 | Device | Raspberry Pi 4 Model B Rev 1.5, 905 MB usable | |
-| OS | **Debian 13 (trixie)**, not Bookworm | binary built on bookworm (glibc 2.36) runs fine on 2.41 — forward compat |
+| OS | **Debian 13 (trixie)**, not Bookworm | binary built on bookworm (glibc 2.36) runs fine on 2.41 - forward compat |
 | Network | **wlan0**; eth0 DOWN | spec prefers Ethernet; Wi-Fi jitter is in every number below |
 | Power | under-voltage logged at boot (`0x50005` → `0x50000`) | 40 °C, so power not thermal. Confirm 5.1 V/3 A PSU. |
 | dpkg state | interrupted dist-upgrade found; repaired with `dpkg --configure -a` | caused by the power loss; blocked ALL package installs |
 
-### Step 0 — Board enumeration BEFORE flashing
+### Step 0 - Board enumeration BEFORE flashing
 
 | Field | Value |
 |---|---|
 | `lsusb` | `2886:801c Seeed Technology Co., Ltd. reSpeaker XVF3800 Safe Mode` |
 | USB path | `usb 1-1.4`, SerialNumber 100026178261700018 |
-| Audio cards present | **none from the board** — only bcm2835 Headphones + 2× vc4hdmi |
+| Audio cards present | **none from the board** - only bcm2835 Headphones + 2× vc4hdmi |
 | `arecord -l` | empty |
 | Conclusion | ships I2S firmware as the spec predicted; USB flash is REQUIRED |
 
@@ -594,7 +594,7 @@ Seeed wiki. Trust what `lsusb` reports on the day.
 
 RTT to api.cerebras.ai: 16 ms avg (9–26 ms, Wi-Fi).
 
-### Phase 1 gate — PASSED on device
+### Phase 1 gate - PASSED on device
 
 | Gate | p50 | p95 | Target | |
 |---|---|---|---|---|
@@ -604,7 +604,7 @@ RTT to api.cerebras.ai: 16 ms avg (9–26 ms, Wi-Fi).
 
 Command: `bench.sh --bin ~/hermit-deploy/bin/hermit --config ~/hermit-test/hermit.toml --runs 20`
 
-### BLOCKER — inadequate power supply (2026-08-18)
+### BLOCKER - inadequate power supply (2026-08-18)
 
 Bring-up is halted here. The Pi cannot hold its 5 V rail:
 
@@ -628,21 +628,21 @@ Observed consequences, in order of discovery:
    `plughw:`, and with explicit period/buffer sizing. The device stays enumerated
    in `lsusb` throughout.
 
-The capture failure is not yet *proven* to be caused by the brownouts — a firmware
-or driver quirk cannot be excluded — but USB peripherals are the first thing to
+The capture failure is not yet *proven* to be caused by the brownouts - a firmware
+or driver quirk cannot be excluded - but USB peripherals are the first thing to
 fail under a sagging 5 V rail, and no diagnosis is trustworthy until the supply is
 stable. Do not chase the audio bug before fixing power.
 
 **Required:** the official Raspberry Pi 5.1 V / 3 A USB-C PSU, and a short, thick
 USB-C cable. Feeding the Flex from its own 5 V JST / 12 V input (spec §2) reduces
-the Pi's downstream USB load and demonstrably helped — `throttled` briefly cleared
-to `0x50000` — but did not fix it, because the under-voltage was present at first
+the Pi's downstream USB load and demonstrably helped - `throttled` briefly cleared
+to `0x50000` - but did not fix it, because the under-voltage was present at first
 boot with NO USB device attached at all.
 
 **Risk if ignored:** repeated brownouts during SD writes risk filesystem corruption.
 One interrupted dist-upgrade has already happened.
 
-### Phases 6 + 7 — VERIFIED against the real model (dev machine, Cerebras only)
+### Phases 6 + 7 - VERIFIED against the real model (dev machine, Cerebras only)
 
 These need no audio hardware, so they were validated while the Pi was down.
 
@@ -676,7 +676,7 @@ where do I live?                              -> You live in Bergen, Norway.
 Recall took **0.7 ms** (gate: < 5 ms).
 
 **Firewall held**: `select count(*) from messages where role not in ('user','assistant')`
-returned **0** — no tool or web content reached the transcript that reflection reads.
+returned **0** - no tool or web content reached the transcript that reflection reads.
 
 ### Still to measure
 
@@ -688,11 +688,11 @@ returned **0** — no tool or web content reached the transcript that reflection
 
 ---
 
-## Results — fill this in
+## Results - fill this in
 
 Date: ______________  Operator: ______________  Pi serial: ______________
 
-### Step 1 — Enumeration
+### Step 1 - Enumeration
 
 | Field | Value |
 |---|---|
@@ -703,7 +703,7 @@ Date: ______________  Operator: ______________  Pi serial: ______________
 | USB VID:PID after flash | |
 | Any other card present? (must be none) | |
 
-### Step 2 — Capabilities
+### Step 2 - Capabilities
 
 | Field | Capture | Playback |
 |---|---|---|
@@ -720,7 +720,7 @@ Date: ______________  Operator: ______________  Pi serial: ______________
 | **TTS provider will be asked for** | ______ Hz PCM |
 | Does librespot/mpv need `plug` resampling? | yes / no |
 
-### Step 3 — Capture and playback
+### Step 3 - Capture and playback
 
 | Check | Result |
 |---|---|
@@ -731,7 +731,7 @@ Date: ______________  Operator: ______________  Pi serial: ______________
 | 3d three simultaneous opens (dmix/dsnoop) | pass / fail |
 | Mixer controls found and stored (`alsactl store`) | |
 
-### Step 4 — AEC
+### Step 4 - AEC
 
 | Field | Value |
 |---|---|
@@ -743,7 +743,7 @@ Date: ______________  Operator: ______________  Pi serial: ______________
 | Real barge-in: voice intelligible over music | pass / fail |
 | Speaker mechanically decoupled | yes / no |
 
-### Step 5 — Cerebras TTFT
+### Step 5 - Cerebras TTFT
 
 Model `gpt-oss-120b`, `reasoning_effort=low`, endpoint `api.cerebras.ai`.
 
@@ -755,7 +755,7 @@ Model `gpt-oss-120b`, `reasoning_effort=low`, endpoint `api.cerebras.ai`.
 | Min / max warm TTFT | ____ / ____ s | ____ / ____ s |
 | HTTP status | | |
 
-### Step 6 — Thermals
+### Step 6 - Thermals
 
 | Field | Value |
 |---|---|

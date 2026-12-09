@@ -1,6 +1,6 @@
 //! Audio output: a small ring buffer in front of ALSA, with instant flush.
 //!
-//! Everything plays through the ONE sound card — the XVF3800 in USB mode — so the
+//! Everything plays through the ONE sound card - the XVF3800 in USB mode - so the
 //! chip's hardware AEC always has a loopback reference and wake-word detection keeps
 //! working while music or TTS is playing (spec §2 topology, LOCKED).
 //!
@@ -15,7 +15,7 @@
 //! 2. `snd_pcm_drop` throws away frames already handed to the driver.
 //!
 //! Without (2), audio already inside the ALSA buffer keeps playing for as long as
-//! that buffer is deep — which is exactly why `audio.buffer_ms` is kept small.
+//! that buffer is deep - which is exactly why `audio.buffer_ms` is kept small.
 
 #[cfg(feature = "alsa-audio")]
 mod alsa_sink;
@@ -71,13 +71,13 @@ impl AudioPlayer {
     /// Spawn the playback thread for the configured backend.
     ///
     /// ALSA calls block, so they live on a dedicated OS thread rather than a tokio
-    /// worker — a blocked worker would stall unrelated tasks on a 4-core box.
+    /// worker - a blocked worker would stall unrelated tasks on a 4-core box.
     /// Falls back to a silent backend if the audio device cannot be opened, rather
     /// than refusing to start.
     ///
     /// This matters on a real device: the named PCM lives in `/etc/asound.conf`, so
     /// a not-yet-provisioned box, a typo'd PCM name, or the reSpeaker being
-    /// unplugged would otherwise take down the whole daemon — including the text
+    /// unplugged would otherwise take down the whole daemon - including the text
     /// and WebSocket front ends, which need no audio at all. Same policy as TTS and
     /// the wake word: degrade loudly, keep serving. The error is logged at ERROR so
     /// it cannot be mistaken for working audio.
@@ -124,11 +124,11 @@ impl AudioPlayer {
     ///
     /// So the microphone only produces data while something is being played. A
     /// voice assistant that only opens playback when it wants to speak would have a
-    /// **permanently deaf microphone** — no wake word, ever.
+    /// **permanently deaf microphone** - no wake word, ever.
     ///
     /// The fix is to never let the playback stream go idle: when there is nothing
     /// to play, write silence. At 16 kHz mono that is 32 kB/s of zeroes, which
-    /// costs nothing and has a second benefit — the XVF3800's AEC reference path
+    /// costs nothing and has a second benefit - the XVF3800's AEC reference path
     /// stays continuously fed, which is exactly what the LOCKED topology wants.
     ///
     /// Pass `keepalive_frames = 0` to disable (tests, and non-ALSA dev builds).
@@ -181,7 +181,7 @@ impl AudioPlayer {
                                 //
                                 // Do NOT sleep here. A blocking ALSA write returns as
                                 // soon as the frames are ACCEPTED into the buffer, not
-                                // when they are played — so on an empty buffer it
+                                // when they are played - so on an empty buffer it
                                 // returns instantly. Sleeping on that "fast" return
                                 // starves the buffer and produces a continuous stream
                                 // of EPIPE underruns (observed on hardware: one every
@@ -255,7 +255,7 @@ impl AudioPlayer {
 
     /// Speaker mute. Audio keeps flowing as silence so capture stays clocked.
     /// Set speech volume (0-100). Applied to every subsequent PCM write,
-    /// including audio already queued — mid-sentence changes take effect
+    /// including audio already queued - mid-sentence changes take effect
     /// within one ALSA period.
     pub fn set_volume(&self, percent: u8) {
         self.volume.store(percent.min(100), Ordering::Release);
@@ -343,7 +343,7 @@ impl AudioPlayer {
         matches!(rx.await, Ok(true))
     }
 
-    /// Current generation — callers can check whether their stream is still current.
+    /// Current generation - callers can check whether their stream is still current.
     pub fn generation(&self) -> u64 {
         self.generation.load(Ordering::Acquire)
     }

@@ -1,4 +1,4 @@
-//! "Hey Sudo" wake word — the project's own trained model.
+//! "Hey Sudo" wake word - the project's own trained model.
 //!
 //! This is the wake engine the project trained in-house and ships as
 //! `models/hey_sudo.onnx`. It is a **livekit-wakeword** /
@@ -25,14 +25,14 @@
 //!
 //! onnxruntime is loaded dynamically (`ort` feature `load-dynamic`), so a missing
 //! `libonnxruntime.so` degrades to "wake word disabled" exactly like the Porcupine
-//! path — the daemon still serves text, voice-via-`/listen`, and everything else.
+//! path - the daemon still serves text, voice-via-`/listen`, and everything else.
 
 // # Streaming rewrite (2026-08-20)
 //
 // The first port recomputed the FULL 2 s pipeline (mel over 32000 samples +
 // 16 embeddings + classifier) on every score: ~204 ms on the Pi 4. Even at a
 // 4-frame stride that blocked the mic consumer long enough under music load
-// (mpv + radio decode) that capture chunks were dropped — and a detector fed
+// (mpv + radio decode) that capture chunks were dropped - and a detector fed
 // gapped audio scores near zero regardless of what was said. Observed live:
 // score 0.005 while the user shouted the phrase at 60 cm with music playing,
 // 19 "mic consumer lagging" warnings in 30 minutes, hermit at 75% CPU.
@@ -40,7 +40,7 @@
 // This version is incremental, mirroring openWakeWord's streaming extractor:
 // per 80 ms frame it computes mel for just that chunk (with 480 samples of
 // context), one embedding when 8 new mel frames have accumulated, and one
-// classifier pass — ~15-20 ms per frame. The consumer never starves, and
+// classifier pass - ~15-20 ms per frame. The consumer never starves, and
 // every frame is scored instead of every 4th.
 
 use super::wake::WakeDetector;
@@ -57,7 +57,7 @@ const WINDOW_FRAMES: usize = 25;
 /// Mel frames per embedding, and stride between them (livekit-wakeword constants).
 const EMBEDDING_WINDOW: usize = 76;
 const EMBEDDING_STRIDE: usize = 8;
-/// Classifier input length — the last N embeddings.
+/// Classifier input length - the last N embeddings.
 const MIN_EMBEDDINGS: usize = 16;
 const EMBEDDING_DIM: usize = 96;
 const MEL_BINS: usize = 32;
@@ -69,7 +69,7 @@ pub const DEFAULT_THRESHOLD: f32 = 0.5;
 ///
 /// The mel transform uses a 400-sample window at a 160-sample hop. Prepending
 /// 480 samples (3 hops) of the previous chunk to each new 1280-sample chunk and
-/// keeping the LAST 8 mel frames yields hop-aligned, contiguous mel frames —
+/// keeping the LAST 8 mel frames yields hop-aligned, contiguous mel frames - 
 /// the same trick openWakeWord's streaming feature extractor uses.
 const MEL_CONTEXT_SAMPLES: usize = 480;
 /// Mel frames produced per 80 ms chunk (1280 samples / 160-sample hop).
@@ -201,7 +201,7 @@ impl HeySudo {
     ///
     /// Semantically identical to the reference full-window computation: after
     /// warm-up, embedding i covers mel frames [8i, 8i+76) exactly as the
-    /// batch version's stride-8 slices do — the classifier sees the same
+    /// batch version's stride-8 slices do - the classifier sees the same
     /// (16, 96) sequence, it is just built incrementally. Cost per frame is
     /// one small mel + ONE embedding + one classifier (~15 ms on the Pi 4)
     /// versus mel-over-2s + SIXTEEN embeddings (~204 ms) for the batch form.

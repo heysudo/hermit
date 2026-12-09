@@ -1,7 +1,7 @@
 //! Canned acknowledgments (spec §5).
 //!
 //! Six short clips are synthesized once and kept as raw PCM in tmpfs. Whenever a
-//! turn is about to run a tool round, one plays instantly — so the user hears
+//! turn is about to run a tool round, one plays instantly - so the user hears
 //! something within milliseconds instead of waiting out a search.
 //!
 //! Synthesis happens at boot (or is loaded from tmpfs if a previous boot already
@@ -22,7 +22,7 @@ pub fn phrases_for(lang: &str) -> &'static [&'static str] {
         "od-IN" => &[
             "ଠିକ୍ ଅଛି।",
             "ଦେଖୁଛି।",
-            "ଏକ ମୁହୂର୍ତ୍ତ — ଖୋଜୁଛି।",
+            "ଏକ ମୁହୂର୍ତ୍ତ - ଖୋଜୁଛି।",
             "ମୁଁ ଦେଖୁଛି।",
             "ଅପେକ୍ଷା କରନ୍ତୁ।",
             "ଦେଖିବାକୁ ଚାହୁଁଛି।",
@@ -30,7 +30,7 @@ pub fn phrases_for(lang: &str) -> &'static [&'static str] {
         "hi-IN" => &[
             "ठीक है।",
             "देख रहा हूँ।",
-            "एक पल — खोज रहा हूँ।",
+            "एक पल - खोज रहा हूँ।",
             "अभी देखता हूँ।",
             "थोड़ा रुकिए।",
             "पता करता हूँ।",
@@ -38,7 +38,7 @@ pub fn phrases_for(lang: &str) -> &'static [&'static str] {
         _ => &[
             "Okay.",
             "Looking.",
-            "One moment — searching.",
+            "One moment - searching.",
             "Let me check.",
             "Just a second.",
             "On it.",
@@ -50,7 +50,7 @@ pub fn phrases_for(lang: &str) -> &'static [&'static str] {
 pub const PHRASES: &[&str] = &[
     "Okay.",
     "Looking.",
-    "One moment — searching.",
+    "One moment - searching.",
     "Let me check.",
     "Just a second.",
     "On it.",
@@ -104,7 +104,7 @@ impl AckBank {
                     continue;
                 }
                 // Bound each synthesis. A provider that accepts the connection and
-                // then stalls must not hold the whole device in `activating` — an
+                // then stalls must not hold the whole device in `activating` - an
                 // ack is a nicety, booting is not. (Sarvam will sit on an idle
                 // socket for ~60s before erroring.)
                 let built = tokio::time::timeout(

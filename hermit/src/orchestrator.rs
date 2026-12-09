@@ -8,7 +8,7 @@
 //! ```
 //!
 //! HARD CAP: two tool rounds. If the model still wants tools after that, the turn
-//! is converted into a background_research job — one line spoken now, the real
+//! is converted into a background_research job - one line spoken now, the real
 //! answer delivered when it lands.
 
 use crate::config::Config;
@@ -28,7 +28,7 @@ pub enum TurnEvent {
     Token(String),
     /// A complete clause, ready to speak.
     SpeechChunk(String),
-    /// Play a canned acknowledgment now — a tool round is starting.
+    /// Play a canned acknowledgment now - a tool round is starting.
     Ack,
     /// A tool round began (names, for logging/UI).
     ToolRound(Vec<String>),
@@ -283,7 +283,7 @@ impl Orchestrator {
             remaining.push(call.clone());
         }
 
-        // Anything still in flight and unused is cancelled — it cost $0.001.
+        // Anything still in flight and unused is cancelled - it cost $0.001.
         if let Some(p) = prefetch.take() {
             p.handle.abort();
         }

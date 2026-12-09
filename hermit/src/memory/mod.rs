@@ -18,7 +18,7 @@
 //!
 //! - [`Store`] exposes no public "insert this text as a fact" method. The only
 //!   write path for facts is [`Store::apply_reflection`], which accepts a
-//!   [`ReflectionBatch`] — a type that can only be produced by
+//!   [`ReflectionBatch`] - a type that can only be produced by
 //!   [`crate::reflect::parse_extraction`] from the reflection model's strict JSON
 //!   output, or by nightly consolidation over already-stored facts.
 //! - [`Store::record_message`] rejects any role other than user/assistant, so tool
@@ -66,7 +66,7 @@ pub struct CandidateFact {
 
 /// The ONLY thing that can write facts.
 ///
-/// Deliberately has no public constructor taking free text — see the firewall note
+/// Deliberately has no public constructor taking free text - see the firewall note
 /// above. Build one via [`crate::reflect::parse_extraction`].
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ReflectionBatch {
@@ -155,7 +155,7 @@ impl Store {
         )
         .context(
             "SQLite was built without FTS5. Rebuild with the rusqlite `bundled` feature \
-                 (which enables SQLITE_ENABLE_FTS5) — recall depends on it.",
+                 (which enables SQLITE_ENABLE_FTS5) - recall depends on it.",
         )?;
         Ok(())
     }
@@ -185,7 +185,7 @@ impl Store {
     }
 
     // -----------------------------------------------------------------
-    // Recall (hot path — target <5 ms)
+    // Recall (hot path - target <5 ms)
     // -----------------------------------------------------------------
 
     /// BM25 top-N facts and skills for the given utterance.
@@ -308,7 +308,7 @@ impl Store {
     }
 
     // -----------------------------------------------------------------
-    // Writes — reflection channel only
+    // Writes - reflection channel only
     // -----------------------------------------------------------------
 
     /// Apply a reflection batch. The single write path for facts.
@@ -832,7 +832,7 @@ mod tests {
         );
         assert!(
             p95 < p95_gate,
-            "p95 recall was {p95:.2}ms — that is a real regression (gate: {p95_gate}ms)"
+            "p95 recall was {p95:.2}ms - that is a real regression (gate: {p95_gate}ms)"
         );
     }
 

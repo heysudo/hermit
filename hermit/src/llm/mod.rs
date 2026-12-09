@@ -1,7 +1,7 @@
 //! LLM types and the streaming Cerebras client.
 //!
 //! Everything here is OpenAI-chat-completions shaped, because that is the API
-//! Cerebras exposes at `api.cerebras.ai/v1`. Only the streaming path exists — we
+//! Cerebras exposes at `api.cerebras.ai/v1`. Only the streaming path exists - we
 //! never make a blocking completion call on the hot path.
 
 pub mod cerebras;

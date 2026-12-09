@@ -97,7 +97,7 @@ sarvam_tts_language = "en-IN"
 sarvam_tts_voice = "shubh"         # every spoken word from the device, incl. acks
 
 [stt]
-# "sarvam" — Hindi / Odia / Indian-English. "deepgram" — English only.
+# "sarvam" - Hindi / Odia / Indian-English. "deepgram" - English only.
 provider = "sarvam"
 
 # --- Sarvam Saaras v3 realtime ---
@@ -182,7 +182,7 @@ enabled = true
 turns_per_nudge = 6
 idle_secs = 60
 # Drafts go to <data_dir>/skills-pending/ (quarantine). Review a draft, then
-# move it into <config_dir>/skills/ to activate — drafts are never auto-indexed.
+# move it into <config_dir>/skills/ to activate - drafts are never auto-indexed.
 skill_creation = true
 
 [research]

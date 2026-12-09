@@ -1,4 +1,4 @@
-//! The tool layer — exactly five tools (spec §6). No more, ever.
+//! The tool layer - exactly five tools (spec §6). No more, ever.
 //!
 //! Schemas are deliberately tiny. Every extra tool and every extra parameter makes
 //! selection slower and less reliable, and this device answers in under a second.
@@ -218,7 +218,7 @@ pub async fn execute(ctx: &ToolContext, call: &ToolCall, objective: &str) -> Too
             match ctx.research.try_send(job) {
                 Ok(()) => ToolOutput::ok(
                     "Research started in the background. Tell the user you're looking into it and \
-                     will report back — do not attempt to answer the question yourself.",
+                     will report back - do not attempt to answer the question yourself.",
                 ),
                 Err(tokio::sync::mpsc::error::TrySendError::Full(_)) => {
                     ToolOutput::err("the research queue is full; try again shortly")
@@ -327,7 +327,7 @@ mod tests {
             let json = serde_json::to_string(&t.function.parameters).unwrap();
             assert!(
                 json.len() < 600,
-                "{} schema is {} bytes — too large",
+                "{} schema is {} bytes - too large",
                 t.function.name,
                 json.len()
             );

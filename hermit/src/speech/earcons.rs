@@ -1,11 +1,11 @@
-//! Earcons — the short UI sounds.
+//! Earcons - the short UI sounds.
 //!
 //! Three are wired (Alexa-style lifecycle cues):
 //! - `trigger_ack` plays the instant the wake word fires: "heard you".
 //! - `thinking` plays at end of speech: "stopped listening, working on it".
 //! - `session_close` plays after the spoken answer has been queued: "response complete".
 //!
-//! They are mono s16le 16 kHz WAVs — hermit's native format — so they are decoded
+//! They are mono s16le 16 kHz WAVs - hermit's native format - so they are decoded
 //! once at boot and enqueued as raw PCM with zero conversion. A missing file logs
 //! once and stays silent; earcons must never gate boot or a turn.
 
@@ -64,7 +64,7 @@ impl Earcons {
         }
     }
 
-    /// "Heard the wake word." Play IMMEDIATELY after the barge-in flush — the flush
+    /// "Heard the wake word." Play IMMEDIATELY after the barge-in flush - the flush
     /// bumps the player generation, so enqueue after it or the chirp is discarded
     /// as stale.
     pub async fn play_trigger_ack(&self, player: &AudioPlayer) {
@@ -93,7 +93,7 @@ impl Earcons {
 ///
 /// A real chunk walk (not a blind 44-byte skip): WAVs written by different tools
 /// carry LIST/INFO chunks before `data`, and a blind skip would play metadata as
-/// a click. Anything that is not exactly our audio format is rejected loudly —
+/// a click. Anything that is not exactly our audio format is rejected loudly - 
 /// resampling an earcon at boot would be silly; regenerate the asset instead.
 pub fn load_wav_mono_s16(path: &Path) -> Result<Vec<i16>> {
     let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
@@ -106,7 +106,7 @@ pub fn load_wav_mono_s16(path: &Path) -> Result<Vec<i16>> {
     while pos + 8 <= bytes.len() {
         let id = &bytes[pos..pos + 4];
         // Header-derived length: bounds-checked, never unwrapped. A corrupt or
-        // crafted file must produce Err, not a panic — panic=abort in release
+        // crafted file must produce Err, not a panic - panic=abort in release
         // would turn it into a daemon crash loop.
         let size_bytes: [u8; 4] = bytes[pos + 4..pos + 8]
             .try_into()
@@ -130,7 +130,7 @@ pub fn load_wav_mono_s16(path: &Path) -> Result<Vec<i16>> {
                 if audio_format != 1 || channels != 1 || rate != 16_000 || bits != 16 {
                     bail!(
                         "earcon must be PCM mono 16-bit 16kHz, got format={audio_format} \
-                         ch={channels} rate={rate} bits={bits} — regenerate with make_earcons.py"
+                         ch={channels} rate={rate} bits={bits} - regenerate with make_earcons.py"
                     );
                 }
                 fmt_ok = true;
@@ -244,7 +244,7 @@ mod tests {
             let ms = pcm.len() as f32 / 16.0;
             assert!(
                 ms > 30.0 && ms < 500.0,
-                "{name} is {ms:.0} ms — expected a short chirp"
+                "{name} is {ms:.0} ms - expected a short chirp"
             );
         }
     }

@@ -1,4 +1,4 @@
-//! `web_search` — Parallel Search API.
+//! `web_search` - Parallel Search API.
 //!
 //! Verified against docs.parallel.ai (2026-08):
 //!   POST https://api.parallel.ai/v1/search
@@ -7,7 +7,7 @@
 //!   response: { search_id, results: [{ url, title, publish_date, excerpts[] }], ... }
 //!
 //! CRITICAL (spec §6): `mode` MUST be sent explicitly. The documented default when
-//! `mode` is omitted is `advanced` — ~3 s, versus turbo's ~200 ms. Forgetting this
+//! `mode` is omitted is `advanced` - ~3 s, versus turbo's ~200 ms. Forgetting this
 //! field silently costs an order of magnitude of latency, which is why
 //! `Config::validate` refuses to start unless `search.mode == "turbo"`.
 //!

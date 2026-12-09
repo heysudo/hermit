@@ -3,7 +3,7 @@
 //! Audio is streamed ONLY after the wake word fires and only while the XVF3800's
 //! VAD says someone is talking (spec §7). Streaming continuously would cost money
 //! and, more importantly, would mean an always-open microphone feed to a third
-//! party — which this device should not do.
+//! party - which this device should not do.
 //!
 //! Interim results drive the speculative-prefetch path in the orchestrator: a
 //! partial transcript that looks like a lookup fires a provisional search before the
@@ -22,9 +22,9 @@ pub enum SttEvent {
     Interim(String),
     /// Deepgram will not revise this segment.
     Final(String),
-    /// End of utterance — the user stopped talking.
+    /// End of utterance - the user stopped talking.
     EndOfSpeech(String),
-    /// Detected spoken language (BCP-47, STT's own code set — Odia is `or-IN`).
+    /// Detected spoken language (BCP-47, STT's own code set - Odia is `or-IN`).
     /// Emitted by Sarvam when `language_code=auto`; later frames refine earlier
     /// ones, so the last one seen wins.
     Language(String),
@@ -226,7 +226,7 @@ impl SttSession for Sarvam {
 }
 
 // ==========================================================================
-// Sarvam Saaras v3 realtime STT — for Hindi / Odia / Indian-English speakers.
+// Sarvam Saaras v3 realtime STT - for Hindi / Odia / Indian-English speakers.
 //
 // Wire format differs from Deepgram in three ways that matter here:
 //   1. Auth is `api-subscription-key`, not `Authorization: Token`.
@@ -415,11 +415,11 @@ impl Sarvam {
 /// Decode one Sarvam realtime frame into an event.
 ///
 /// Verified against the live API (saaras:v3-realtime). Shapes:
-///   `{"event":"session.begin","config":{...}}` — informational.
+///   `{"event":"session.begin","config":{...}}` - informational.
 ///   `{"event":"vad.speech_start","utterance_idx":0,"confidence":0.97}`
 ///   `{"event":"transcript.partial","utterance_idx":0,"text":"..."}`
 ///   `{"event":"transcript.final","utterance_idx":0,"text":"..."}`
-///   `{"event":"vad.speech_end","utterance_idx":0}` — the speaker stopped.
+///   `{"event":"vad.speech_end","utterance_idx":0}` - the speaker stopped.
 ///   `{"event":"error","code":"...","message":"...","is_fatal":bool}`
 ///
 /// `vad.speech_end` MUST end the turn: the live API emits it as the last event of
@@ -533,7 +533,7 @@ pub fn sarvam_frame_language(raw: &str) -> Option<String> {
 /// Map an STT-detected language code to the code Sarvam's TTS accepts.
 ///
 /// The same vendor uses different codes across products: STT says Odia is
-/// `or-IN`, TTS only accepts `od-IN` (both verified live — each service
+/// `or-IN`, TTS only accepts `od-IN` (both verified live - each service
 /// rejects the other's code). Languages Bulbul v3 cannot speak return `None`
 /// so the caller falls back to the configured default voice language.
 pub fn stt_to_tts_lang(stt_code: &str) -> Option<&'static str> {
@@ -574,7 +574,7 @@ impl TranscriptBuilder {
             SttEvent::Final(t) | SttEvent::EndOfSpeech(t) => {
                 if t.trim().is_empty() {
                     // Sarvam's vad.speech_end carries no text. Promote the interim
-                    // instead of clearing it — wiping it here silently destroyed
+                    // instead of clearing it - wiping it here silently destroyed
                     // every fully-transcribed utterance ("no speech captured").
                     if !self.interim.trim().is_empty() {
                         self.finalized.push(std::mem::take(&mut self.interim));
@@ -594,7 +594,7 @@ impl TranscriptBuilder {
         self.language.as_deref()
     }
 
-    /// Best guess right now, including the unstable tail — for prefetch only.
+    /// Best guess right now, including the unstable tail - for prefetch only.
     pub fn provisional(&self) -> String {
         let mut s = self.finalized.join(" ");
         if !self.interim.is_empty() {
@@ -606,7 +606,7 @@ impl TranscriptBuilder {
         s.trim().to_string()
     }
 
-    /// The finalized utterance — what actually gets answered.
+    /// The finalized utterance - what actually gets answered.
     pub fn finished(&self) -> String {
         self.finalized.join(" ").trim().to_string()
     }
@@ -650,7 +650,7 @@ mod tests {
     #[test]
     fn sarvam_url_carries_vad_tuning() {
         // Live finding: the default VAD threshold (0.3) never fired on real
-        // wake-word turns from the XVF3800 — 8s of speech produced zero
+        // wake-word turns from the XVF3800 - 8s of speech produced zero
         // events and every turn died at the ceiling. `threshold` and
         // `silence_duration_ms` are the names the session.begin echo confirms.
         let url = sarvam("or-IN").connect_url();
@@ -744,7 +744,7 @@ mod tests {
     #[test]
     fn empty_end_of_speech_promotes_the_interim_instead_of_destroying_it() {
         // THE silent-device bug: Sarvam's vad.speech_end carries no text. The
-        // builder used to push "" AND clear the interim — so a perfectly
+        // builder used to push "" AND clear the interim - so a perfectly
         // transcribed utterance became "no speech captured" and the device
         // never answered. The empty finalizer must promote the interim.
         let mut b = TranscriptBuilder::default();
@@ -765,7 +765,7 @@ mod tests {
     #[test]
     fn language_tags_ride_along_and_map_to_tts_codes() {
         // Live finding: with language_code=auto every transcript frame carries a
-        // "language" tag — including empty-text partials that parse_sarvam_event
+        // "language" tag - including empty-text partials that parse_sarvam_event
         // drops, so the tag is read independently of the transcript.
         let frame =
             r#"{"event":"transcript.partial","utterance_idx":0,"text":"","language":"or-IN"}"#;

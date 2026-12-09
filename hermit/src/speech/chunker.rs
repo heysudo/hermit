@@ -23,7 +23,7 @@ const MAX_TOKENS_LATER: usize = 60;
 
 /// Punctuation that may end the FIRST chunk (a clause is good enough to start on).
 const FIRST_BOUNDARY: &[char] = &['.', '!', '?', ',', ';', ':'];
-/// Punctuation that ends later chunks — full sentences only, so prosody holds up.
+/// Punctuation that ends later chunks - full sentences only, so prosody holds up.
 const SENTENCE_BOUNDARY: &[char] = &['.', '!', '?'];
 
 #[derive(Debug)]
@@ -52,7 +52,7 @@ impl Chunker {
 
     /// When the caller should give up waiting and emit whatever it has.
     ///
-    /// `None` once the first chunk is out — later chunks are boundary-driven, and a
+    /// `None` once the first chunk is out - later chunks are boundary-driven, and a
     /// timer there would chop sentences mid-clause for no latency gain.
     pub fn deadline(&self) -> Option<Instant> {
         if self.emitted_first {
@@ -163,7 +163,7 @@ impl Chunker {
 /// Skips boundaries that are not real ones:
 /// - a `.` between digits ("3.5", "$1.20")
 /// - a `.` ending a common abbreviation ("Dr.", "e.g.", "U.S.")
-///   — speaking those as sentence ends sounds broken.
+/// - speaking those as sentence ends sounds broken.
 fn last_boundary(s: &str, boundaries: &[char]) -> Option<usize> {
     let bytes_len = s.len();
     let mut best: Option<usize> = None;
@@ -182,7 +182,7 @@ fn last_boundary(s: &str, boundaries: &[char]) -> Option<usize> {
             {
                 continue;
             }
-            // Abbreviation like "e.g." / "U.S." — single letter before the dot.
+            // Abbreviation like "e.g." / "U.S." - single letter before the dot.
             if prev.is_some_and(|p| p.is_alphabetic())
                 && s[..i]
                     .chars()
@@ -260,7 +260,7 @@ mod tests {
     #[test]
     fn punctuation_before_twelve_tokens_does_not_emit_early() {
         let mut c = Chunker::new();
-        // Comma at token 3 — too early; keep buffering for a fuller first clause.
+        // Comma at token 3 - too early; keep buffering for a fuller first clause.
         let out = feed(&mut c, "yes, of course");
         assert!(out.is_empty(), "emitted too early: {out:?}");
     }

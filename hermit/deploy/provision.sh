@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# HERMIT — one-shot provisioning for a fresh Raspberry Pi OS Lite 64-bit install.
+# HERMIT - one-shot provisioning for a fresh Raspberry Pi OS Lite 64-bit install.
 #
 #   Target : Raspberry Pi 4 Model B, 1 GB RAM, aarch64, headless, Ethernet.
 #   Run as : root, ON THE PI.        sudo ./provision.sh
@@ -11,7 +11,7 @@
 # What this script does NOT do, on purpose:
 #   * It does not compile anything.  The hermit binary is cross-compiled on a
 #     dev machine and copied in.  There is no Rust toolchain on this Pi and
-#     there never will be — see deploy/README.md.
+#     there never will be - see deploy/README.md.
 #   * It does not flash the reSpeaker firmware.  That is a physical procedure
 #     with a button press in it; see scripts/flash_notes.md.
 #   * It does not write any secret.  It creates an empty 0600 template and
@@ -129,13 +129,13 @@ preflight() {
     local arch; arch="$(uname -m)"
     [[ "$arch" == "aarch64" ]] || die \
         "architecture is '${arch}', expected aarch64. This is the 64-bit Raspberry Pi OS Lite build only. \
-A 32-bit (armhf) install will not run the cross-compiled binary — reflash the Pi with the 64-bit image."
+A 32-bit (armhf) install will not run the cross-compiled binary - reflash the Pi with the 64-bit image."
 
     # /proc/device-tree/model is NUL-terminated; tr strips it.
     local model=""
     [[ -r /proc/device-tree/model ]] && model="$(tr -d '\0' < /proc/device-tree/model)" || true
     [[ "$model" == *"Raspberry Pi"* ]] || die \
-        "this does not look like a Raspberry Pi (model='${model:-unknown}'). Refusing to run — \
+        "this does not look like a Raspberry Pi (model='${model:-unknown}'). Refusing to run - \
 this script edits /boot/firmware/config.txt and would corrupt a non-Pi system."
     log "model: ${model}"
     case "$model" in
@@ -152,7 +152,7 @@ USB-power guidance in docs/BRINGUP.md assumes a Pi 4." ;;
         [[ "${ID:-}" == "debian" || "${ID_LIKE:-}" == *debian* ]] || die \
             "expected Debian-based Raspberry Pi OS, found ID='${ID:-?}'"
     else
-        die "/etc/os-release missing — cannot identify the OS"
+        die "/etc/os-release missing - cannot identify the OS"
     fi
 
     # Locate the boot partition.  Bookworm and later use /boot/firmware.
@@ -226,7 +226,7 @@ create_user() {
 #
 #     /opt/hermit/bin      the binary (root-owned, hermit only needs to read)
 #     /opt/hermit/config   hermit.toml, prompts/, skills/, identity.md, core.md,
-#                          stations.toml — all read-only to the daemon
+#                          stations.toml - all read-only to the daemon
 #     /var/lib/hermit      SQLite db + runtime state, hermit-owned, read-write
 #     /etc/hermit          secrets, 0750, hermit-readable
 #     /run/hermit          sockets (mpv ipc), recreated at boot by systemd
@@ -242,7 +242,7 @@ create_dirs() {
     install -d -o root -g "$HERMIT_GROUP" -m 0755 "${OPT_DIR}/config"
 
     # Mutable state: owned by hermit. skills-pending/ is the quarantine for
-    # model-drafted skills — review a draft, then move it into
+    # model-drafted skills - review a draft, then move it into
     # ${OPT_DIR}/config/skills/ (root-owned) to activate it.
     install -d -o "$HERMIT_USER" -g "$HERMIT_GROUP" -m 0750 "$STATE_DIR"
     install -d -o "$HERMIT_USER" -g "$HERMIT_GROUP" -m 0750 "${STATE_DIR}/skills-pending"
@@ -277,7 +277,7 @@ d ${CONTROL_DIR} 2770 root ${CONSOLE_GROUP} -" 0644 \
 #
 #     Deliberately small.  This box runs one binary and two sidecars; every
 #     extra package is more SD wear, more attack surface and more to update.
-#     NOTHING here is a build dependency — no gcc, no rustc, no pkg-config.
+#     NOTHING here is a build dependency - no gcc, no rustc, no pkg-config.
 # ===========================================================================
 
 install_packages() {
@@ -296,7 +296,7 @@ install_packages() {
     fi
 
     # Core set.
-    #   alsa-utils : aplay/arecord/amixer/alsactl/speaker-test — bring-up AND
+    #   alsa-utils : aplay/arecord/amixer/alsactl/speaker-test - bring-up AND
     #                the alsactl store/restore that persists mixer levels.
     #   mpv        : internet radio sidecar, driven over a JSON IPC socket.
     #   dfu-util   : reSpeaker firmware flashing (scripts/flash_notes.md).
@@ -417,7 +417,7 @@ install_librespot() {
             sudo tar -xzf /tmp/librespot-*.tar.gz -C /usr/local/bin librespot
             sudo chmod 0755 /usr/local/bin/librespot
             librespot --version
-       4. Re-run provision.sh — it will pick librespot up and enable the unit."
+       4. Re-run provision.sh - it will pick librespot up and enable the unit."
 }
 
 
@@ -468,7 +468,7 @@ PRIORITY=100" 0644
         warn "zram-tools not installed; skipping zram swap configuration"
     fi
 
-    # vm.swappiness — persistent, and applied now.
+    # vm.swappiness - persistent, and applied now.
     if write_if_changed /etc/sysctl.d/99-hermit.conf \
 "# Managed by HERMIT provision.sh
 #
@@ -574,7 +574,7 @@ blacklist snd_bcm2835" 0644
     fi
 
     # Kernel command line: stop USB autosuspend.  A suspended USB audio device
-    # produces exactly the symptom you least want to debug — the first second
+    # produces exactly the symptom you least want to debug - the first second
     # of the first response after a quiet period is clipped.
     local cmdline="${BOOT_DIR}/cmdline.txt"
     if [[ -f "$cmdline" ]]; then
@@ -599,7 +599,7 @@ blacklist snd_bcm2835" 0644
 #     systemd-networkd, wpa_supplicant or avahi-daemon:
 #       * ssh is the only way into a headless box;
 #       * the network ones are obvious;
-#       * avahi is REQUIRED — librespot's Spotify Connect discovery and
+#       * avahi is REQUIRED - librespot's Spotify Connect discovery and
 #         (optional) shairport-sync AirPlay both advertise over mDNS.
 # ===========================================================================
 
@@ -629,7 +629,7 @@ trim_services() {
     for u in "${must_keep[@]}"; do
         if systemctl list-unit-files --no-legend "$u" 2>/dev/null | grep -q .; then
             systemctl is-enabled --quiet "$u" 2>/dev/null \
-                || warn "${u} is NOT enabled — you may lose remote access on reboot"
+                || warn "${u} is NOT enabled - you may lose remote access on reboot"
         fi
     done
     log "ssh / networking / avahi left untouched"
@@ -646,7 +646,7 @@ trim_services() {
 #     milliseconds of avoidable latency on the exact path we care about.
 #
 #     Costs: a few hundred mW and a few degrees.  That is why the enclosure
-#     needs a heatsink and vents — see docs/BRINGUP.md step 6.
+#     needs a heatsink and vents - see docs/BRINGUP.md step 6.
 #
 #     Implemented as our own tiny unit rather than cpufrequtils so there is
 #     one fewer package and the behaviour is visible in `systemctl status`.
@@ -662,7 +662,7 @@ configure_governor() {
 
     if write_if_changed /usr/local/sbin/hermit-set-governor \
 '#!/bin/sh
-# Managed by HERMIT provision.sh — pin every CPU to the performance governor.
+# Managed by HERMIT provision.sh - pin every CPU to the performance governor.
 set -eu
 for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
     [ -w "$g" ] || continue
@@ -722,7 +722,7 @@ configure_time() {
         systemctl enable --now chrony.service >/dev/null 2>&1 || true
         changed "enabled chrony"
     else
-        warn "no NTP client found — TLS will fail until the clock is correct"
+        warn "no NTP client found - TLS will fail until the clock is correct"
     fi
 
     timedatectl status 2>/dev/null | sed 's/^/          /' || true
@@ -734,7 +734,7 @@ configure_time() {
 #
 #     The single biggest source of SD-card writes on an always-on Pi is the
 #     journal.  Storage=volatile keeps it in /run (tmpfs), capped so it can
-#     never eat the RAM we do not have.  Logs do not survive a reboot — that
+#     never eat the RAM we do not have.  Logs do not survive a reboot - that
 #     is the trade, and it is the right one here: anything worth keeping goes
 #     into the daemon's SQLite database or is shipped off-box.
 #
@@ -869,12 +869,12 @@ configure_mixer() {
         fi
     done
 
-    [[ $touched -eq 1 ]] || warn "no recognised mixer controls found on card '${card}' — \
+    [[ $touched -eq 1 ]] || warn "no recognised mixer controls found on card '${card}' - \
 run 'alsamixer -c ${card}' and set the playback level by hand, then 'alsactl store'"
 
     # The softvol control ("Hermit Master") does not exist until the softvol
     # PCM has been opened at least once.  Open it briefly on silence to create
-    # the control, then set it to maximum — which, because of max_dB, is the
+    # the control, then set it to maximum - which, because of max_dB, is the
     # protected ceiling and not full scale.
     local rate
     # Strip the trailing comment BEFORE pulling the number out, otherwise the
@@ -915,10 +915,10 @@ create_env_template() {
 
     if [[ -f "$ENV_FILE" ]]; then
         # Do not touch the contents, but do make sure the permissions have not
-        # drifted — a world-readable env file is the whole ballgame.
+        # drifted - a world-readable env file is the whole ballgame.
         chown "$HERMIT_USER":"$HERMIT_GROUP" "$ENV_FILE"
         chmod 0600 "$ENV_FILE"
-        log "${ENV_FILE} already exists — left untouched (mode corrected to 0600 ${HERMIT_USER}:${HERMIT_GROUP})"
+        log "${ENV_FILE} already exists - left untouched (mode corrected to 0600 ${HERMIT_USER}:${HERMIT_GROUP})"
         # Warn about any key that is still empty.
         local key missing=()
         for key in CEREBRAS_API_KEY PARALLEL_API_KEY FIRECRAWL_API_KEY CARTESIA_API_KEY \
@@ -1142,7 +1142,7 @@ WantedBy=multi-user.target" 0644
     # HERMIT is just a speaker for that stream.  Off by default because it is
     # another always-on network listener for a feature the agent cannot use.
     if ! dpkg-query -W -f='${Status}' shairport-sync 2>/dev/null | grep -q "ok installed"; then
-        log "shairport-sync (AirPlay 2) not installed — optional, off by default"
+        log "shairport-sync (AirPlay 2) not installed - optional, off by default"
         log "  to enable AirPlay:  sudo apt-get install -y shairport-sync"
         log "  then set its ALSA output device to 'default' in /etc/shairport-sync.conf"
         log "  NOTE: AirPlay is the only Apple Music path on Linux, and it is human-"
@@ -1239,7 +1239,7 @@ install_units() {
     # hermit.service is ENABLED but NOT started: the binary may not be here
     # yet, and a Type=notify unit with no executable just burns restart budget.
     systemctl enable hermit.service >/dev/null 2>&1 \
-        && log "hermit.service enabled (not started — see the summary)" \
+        && log "hermit.service enabled (not started - see the summary)" \
         || warn "could not enable hermit.service"
 
     if [[ -x "${OPT_DIR}/bin/hermit" ]]; then
@@ -1251,7 +1251,7 @@ install_units() {
     fi
 
     if [[ ! -f "${OPT_DIR}/config/hermit.toml" ]]; then
-        todo "Copy the config tree to ${OPT_DIR}/config — it needs hermit.toml, prompts/,
+        todo "Copy the config tree to ${OPT_DIR}/config - it needs hermit.toml, prompts/,
        skills/, identity.md, core.md and stations.toml."
     fi
 }
@@ -1267,7 +1267,7 @@ print_summary() {
     printf '\033[1;36m============================================================\033[0m\n\n'
 
     if [[ ${#CHANGES[@]} -eq 0 ]]; then
-        printf '  Nothing changed — this machine was already provisioned.\n\n'
+        printf '  Nothing changed - this machine was already provisioned.\n\n'
     else
         printf '  \033[1mChanged on this run (%d):\033[0m\n' "${#CHANGES[@]}"
         local c
@@ -1311,7 +1311,7 @@ print_summary() {
     printf '    vcgencmd get_throttled           0x0 means never throttled\n\n'
 
     if [[ $REBOOT_REQUIRED -eq 1 ]]; then
-        printf '  \033[1;33mA REBOOT IS REQUIRED\033[0m — boot config and/or module blacklist changed.\n'
+        printf '  \033[1;33mA REBOOT IS REQUIRED\033[0m - boot config and/or module blacklist changed.\n'
         printf '    sudo reboot\n'
         printf '  After the reboot, re-run this script so the ALSA mixer step can\n'
         printf '  run against the card in its final enumeration order.\n\n'

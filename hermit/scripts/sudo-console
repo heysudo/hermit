@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# sudo-console — attach the live TUI to the HERMIT device from the dev machine.
+# sudo-console - attach the live TUI to the HERMIT device from the dev machine.
 # (On the Pi itself, run:  python3 ~/hermit-deploy/tools/sudo-console.py)
 #
 # Usage:  scripts/sudo-console <ssh-host>

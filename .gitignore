@@ -2,7 +2,7 @@
 /hermit/target/
 **/*.rs.bk
 
-# Secrets — never commit a filled-in env file
+# Secrets - never commit a filled-in env file
 .env
 *.env
 !hermit/.env.example
@@ -16,7 +16,7 @@
 # OS
 .DS_Store
 
-# Local Hermes workspace (plans, scratch) — never commit
+# Local Hermes workspace (plans, scratch) - never commit
 .hermes/
 WAKE-WORD-IMPROVEMENT-PLAN.md
 

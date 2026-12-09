@@ -14,14 +14,14 @@ pub fn ms_since(start: Instant) -> f64 {
 ///
 /// The spec's millisecond budgets describe the **shipped binary on the device**.
 /// A debug build is an order of magnitude slower (no inlining, overflow checks,
-/// unoptimized SQLite bindings), and CI runs on a shared 2-core VM — so a strict
+/// unoptimized SQLite bindings), and CI runs on a shared 2-core VM - so a strict
 /// gate there measures the runner, not a regression. Enforcing it anyway made a
 /// green suite fail at 5.47 ms against a 5 ms gate: an honest reading of the
 /// machine, and a false accusation against the code.
 ///
 /// So: enforce the real numbers where they mean something (optimized builds,
 /// `cargo test --release`), and keep a loose ceiling elsewhere that still catches
-/// an algorithmic blowup — an O(n²) recall shows up as tens of milliseconds in
+/// an algorithmic blowup - an O(n²) recall shows up as tens of milliseconds in
 /// any build. The authoritative gate remains `scripts/bench.sh` on the Pi.
 pub fn strict_latency_gates() -> bool {
     !cfg!(debug_assertions)
@@ -62,7 +62,7 @@ impl TurnTimings {
         }
     }
 
-    /// Local harness overhead — the part we actually control on-device.
+    /// Local harness overhead - the part we actually control on-device.
     /// Spec gate: <= 15 ms.
     pub fn local_overhead_ms(&self) -> f64 {
         self.route_ms.unwrap_or(0.0)
@@ -170,7 +170,7 @@ mod tests {
         t.route_ms = Some(1.0);
         t.recall_ms = Some(3.5);
         t.assemble_ms = Some(2.0);
-        t.ttft_ms = Some(600.0); // network — must not count
+        t.ttft_ms = Some(600.0); // network - must not count
         assert!((t.local_overhead_ms() - 6.5).abs() < 1e-9);
     }
 

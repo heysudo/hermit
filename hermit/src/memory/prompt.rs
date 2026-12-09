@@ -6,7 +6,7 @@
 //! The stable half (identity + core memory) is emitted as its own system message so
 //! its bytes are identical on every single turn. Per-turn recall goes in a *second*
 //! system message. Cerebras prefix caching is unconfirmed, so this buys nothing
-//! guaranteed — but a byte-stable prefix costs nothing and is the difference between
+//! guaranteed - but a byte-stable prefix costs nothing and is the difference between
 //! benefiting from caching and not, if and when it exists.
 
 use super::{Recall, Store, approx_tokens};
@@ -126,7 +126,7 @@ pub struct Assembled {
 /// Build the full message list for one turn.
 ///
 /// `history` is oldest-first `(role, content)` pairs; `utterance` is the new user
-/// turn. Tool schemas are NOT included here — they travel in the request's `tools`
+/// turn. Tool schemas are NOT included here - they travel in the request's `tools`
 /// field, which is where the API expects them.
 pub fn assemble(
     layers: &Layers,

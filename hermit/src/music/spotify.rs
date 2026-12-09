@@ -2,7 +2,7 @@
 //!
 //! librespot registers a Spotify Connect device on the LAN; we then drive playback
 //! through the Web API with `device_id` pinned to that device. This requires a
-//! Premium account (Connect is Premium-only) — documented honestly in the README.
+//! Premium account (Connect is Premium-only) - documented honestly in the README.
 //!
 //! Auth is the OAuth refresh-token flow. The refresh token is long-lived and comes
 //! from the environment; access tokens are cached in memory and refreshed slightly
@@ -109,7 +109,7 @@ pub struct PlaybackState {
     pub item: Option<Track>,
     /// Position in the track. The DRM-stall discriminator: librespot reports
     /// `is_playing=true` to the server even while the audio-key refusal stops
-    /// it decoding a single sample — but position never advances.
+    /// it decoding a single sample - but position never advances.
     #[serde(default)]
     pub progress_ms: Option<u64>,
 }
@@ -283,7 +283,7 @@ impl SpotifyClient {
             .ok_or_else(|| {
                 let names: Vec<&str> = parsed.devices.iter().map(|d| d.name.as_str()).collect();
                 anyhow::anyhow!(
-                    "librespot device {:?} not found among {:?} — is the librespot sidecar running \
+                    "librespot device {:?} not found among {:?} - is the librespot sidecar running \
                      and logged in?",
                     self.device_name,
                     names
@@ -346,7 +346,7 @@ impl SpotifyClient {
     }
 
     /// Start playback of a URI. Track URIs go in `uris`, everything else is a
-    /// context — sending the wrong one is a 400 from the API.
+    /// context - sending the wrong one is a 400 from the API.
     async fn play_uri(&self, uri: &str, _label: String) -> Result<()> {
         let device = self.device_id().await?;
         let body = if uri.starts_with("spotify:track:") {
@@ -372,7 +372,7 @@ impl SpotifyClient {
         // receiver then fails to fetch/decrypt audio. Worse, librespot reports
         // `is_playing=true` to the server while its decoder is stalled on a
         // refused audio key (the account-level DRM migration, librespot#1649),
-        // so a "playing" flag alone is a false oracle — it confirmed silence
+        // so a "playing" flag alone is a false oracle - it confirmed silence
         // as success here. The discriminator is PROGRESS: a stalled receiver
         // never advances position. Require the track position to move forward
         // across polls before claiming success to the user.
@@ -392,10 +392,10 @@ impl SpotifyClient {
                 && cur > prev
             {
                 advanced_ms += cur - prev;
-                // Two seconds of forward motion — but do not claim success yet.
+                // Two seconds of forward motion - but do not claim success yet.
                 // A DRM-refused track ALSO advances position for ~3s while the
                 // decoder chews on undecryptable bytes, then librespot skips it
-                // and stops ("no more tracks left in queue" — observed live:
+                // and stops ("no more tracks left in queue" - observed live:
                 // load 11:54:15, audio-key refusal :16, skip :18, and this gate
                 // returned Ok at exactly the skip). Hold the claim and confirm
                 // after the doomed window has passed: a skipped track no longer
@@ -524,7 +524,7 @@ async fn expect_ok(resp: reqwest::Response) -> Result<()> {
     }
     if status == reqwest::StatusCode::NOT_FOUND {
         bail!(
-            "spotify device not found ({status}) — librespot may have restarted. Response: {body}"
+            "spotify device not found ({status}) - librespot may have restarted. Response: {body}"
         );
     }
     bail!("spotify returned {status}: {body}")

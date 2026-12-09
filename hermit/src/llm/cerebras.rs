@@ -5,7 +5,7 @@
 //!   chunker can start TTS while the model is still generating.
 //! - Tool-call deltas arrive fragmented across many SSE frames (`id` in one, the
 //!   `arguments` JSON split across a dozen more). [`ToolCallAccumulator`] reassembles
-//!   them by index, which is the only correct key — `id` is absent on later deltas.
+//!   them by index, which is the only correct key - `id` is absent on later deltas.
 //! - `reasoning` deltas from gpt-oss are dropped: they must never reach TTS.
 
 use super::{ChatRequest, Effort, StreamItem, ToolCall};
@@ -130,7 +130,7 @@ impl CerebrasClient {
                 }
 
                 if let Some(delta) = choice.delta {
-                    // `reasoning` is intentionally ignored — never spoken, never shown.
+                    // `reasoning` is intentionally ignored - never spoken, never shown.
                     if let Some(text) = delta.content
                         && !text.is_empty()
                         && tx.send(Ok(StreamItem::Token(text))).await.is_err()
@@ -240,7 +240,7 @@ impl ToolCallAccumulator {
         }
     }
 
-    /// Drop slots that never received a function name — those are protocol noise,
+    /// Drop slots that never received a function name - those are protocol noise,
     /// not callable tools.
     pub fn finish(self) -> Vec<ToolCall> {
         self.slots

@@ -47,7 +47,7 @@ pub fn hot_endpoints(cfg: &crate::config::Config) -> Vec<String> {
 /// Open a connection to each upstream and throw the response away.
 ///
 /// We deliberately use a cheap request that does not need credentials. A 401/404 is
-/// a perfectly good outcome — the point is the completed TCP + TLS + HTTP/2 handshake
+/// a perfectly good outcome - the point is the completed TCP + TLS + HTTP/2 handshake
 /// now sitting in the pool, not the response body.
 pub async fn prewarm(client: &reqwest::Client, endpoints: &[String]) {
     let futures = endpoints.iter().map(|url| {

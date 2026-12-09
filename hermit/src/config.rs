@@ -1,5 +1,5 @@
 //! Configuration: every tunable lives in `config/hermit.toml` and every prompt in
-//! `config/prompts/*.md`. Nothing here requires a rebuild to change — the daemon
+//! `config/prompts/*.md`. Nothing here requires a rebuild to change - the daemon
 //! watches the config directory with `notify` and swaps a new `Arc<Config>` in on
 //! write (see [`watch`]).
 
@@ -39,7 +39,7 @@ pub struct Config {
 #[serde(default, deny_unknown_fields)]
 pub struct Server {
     /// Local WebSocket text-client bind address. Loopback only by default.
-    /// Binding beyond loopback requires HERMIT_WS_TOKEN to be set — the daemon
+    /// Binding beyond loopback requires HERMIT_WS_TOKEN to be set - the daemon
     /// refuses to start otherwise (see [`Config::validate`]).
     pub ws_bind: String,
     /// Read text turns from stdin and write answers to stdout.
@@ -50,7 +50,7 @@ pub struct Server {
     pub ws_allow_listen: bool,
     /// Maximum concurrent WebSocket connections. Turns queue serially against
     /// the turn lock, so each connection is standing permission to spend LLM
-    /// and tool budget — keep this small.
+    /// and tool budget - keep this small.
     pub ws_max_connections: usize,
 }
 
@@ -239,7 +239,7 @@ pub struct Tts {
     pub cartesia_voice_id: String,
     pub cartesia_version: String,
     /// Cartesia buffers this long before it starts generating. The API DEFAULT IS
-    /// 3000 ms, which on its own blows the 1.2 s first-audio gate — always send 0.
+    /// 3000 ms, which on its own blows the 1.2 s first-audio gate - always send 0.
     pub cartesia_max_buffer_delay_ms: u32,
     pub elevenlabs_url: String,
     pub elevenlabs_model: String,
@@ -253,7 +253,7 @@ pub struct Tts {
     /// Sarvam Bulbul v3 TTS for Hindi / Odia / Indian-English.
     pub sarvam_tts_url: String,
     /// TTS language code. NOTE: Bulbul v3 uses "od-IN" for Odia while the STT
-    /// service uses "or-IN" for the same language — Sarvam is inconsistent between
+    /// service uses "or-IN" for the same language - Sarvam is inconsistent between
     /// its own services and each rejects the other's code. Both verified live.
     /// TTS-supported: od-IN, hi-IN, en-IN, bn-IN, ta-IN, te-IN, kn-IN, ml-IN,
     /// mr-IN, gu-IN, pa-IN. (as-IN is NOT supported by TTS.)
@@ -555,13 +555,13 @@ impl Config {
     ///
     /// This split exists for a real bug: the env-reading version can only be
     /// tested by mutating a process-global, and `cargo test` runs tests in
-    /// parallel threads — concurrent `setenv`/`getenv` is a data race (which is
+    /// parallel threads - concurrent `setenv`/`getenv` is a data race (which is
     /// why it is `unsafe` in edition 2024). It passed locally and aborted on
     /// CI, where the core count and scheduling differ.
     pub fn validate_with(&self, ws_token_present: bool) -> Result<()> {
         anyhow::ensure!(
             self.llm.max_tool_rounds >= 1 && self.llm.max_tool_rounds <= 2,
-            "llm.max_tool_rounds must be 1 or 2 — the interactive path is capped at 2 rounds by design (spec §4.3)"
+            "llm.max_tool_rounds must be 1 or 2 - the interactive path is capped at 2 rounds by design (spec §4.3)"
         );
         anyhow::ensure!(
             self.search.mode == "turbo",

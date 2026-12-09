@@ -10,7 +10,7 @@
 //!
 //! Barge-in: the wake word is watched *during* playback too. When it fires mid
 //! answer, the audio player is flushed immediately (queued speech discarded, driver
-//! buffer dropped) and music ducks — so the user can interrupt without waiting for
+//! buffer dropped) and music ducks - so the user can interrupt without waiting for
 //! the sentence to finish.
 
 use super::Gateway;
@@ -131,7 +131,7 @@ pub async fn run(
             frame = mic_rx.recv() => match frame {
                 Some(samples) => {
                     // Console control: mic mute discards frames BEFORE the wake word
-                    // and STT — nothing is detected, nothing leaves the device.
+                    // and STT - nothing is detected, nothing leaves the device.
                     let ctl = state
                         .lock()
                         .unwrap_or_else(|e| e.into_inner())
@@ -200,14 +200,14 @@ pub async fn run(
         // second "hey sudo". The window is deliberately conservative: music
         // stays ducked through it (less echo residue for the VAD to chew on),
         // no ack chirp plays (nothing was triggered), and only a NON-EMPTY
-        // transcript arms a turn — background chatter and music residue that
+        // transcript arms a turn - background chatter and music residue that
         // produce empty partials let the window lapse silently.
         let mut followup: Option<Duration> = None;
         let followup_cfg = cfg.stt.followup_window_ms;
 
         // Barge-in: kill anything currently being spoken, immediately.
         gateway.player.flush().await;
-        // Instant "heard you" chirp — AFTER the flush, which bumps the player
+        // Instant "heard you" chirp - AFTER the flush, which bumps the player
         // generation; enqueued before it, the chirp itself would be discarded
         // as stale audio.
         earcons.play_trigger_ack(&gateway.player).await;
@@ -232,7 +232,7 @@ pub async fn run(
 
             // The utterance task owns STT and the turn; the capture loop keeps
             // feeding it audio until it signals completion. Unducking waits for
-            // the END of the conversation, not the turn — the follow-up window
+            // the END of the conversation, not the turn - the follow-up window
             // listens against quiet music.
             let handle = tokio::spawn(async move {
                 let result = transcribe_and_answer(
@@ -405,7 +405,7 @@ async fn apply_console_control(
     // differs from the last one WE applied. Re-asserting every poll would fight
     // voice commands ("Sudo, volume up") that change volume behind our back.
     // When the console withdraws its request (acknowledged and cleared from
-    // control.json), forget the last value — so the operator can later request
+    // control.json), forget the last value - so the operator can later request
     // that same number again after a voice change and still be honoured.
     if let Some(v) = ctl.volume {
         let prev = applied_volume.swap(v as u16, Ordering::AcqRel);
@@ -448,7 +448,7 @@ async fn forward_until_done(
                 }
                 match utt_tx.try_send(samples) {
                     Ok(()) => {}
-                    // The utterance channel is momentarily full — this happens
+                    // The utterance channel is momentarily full - this happens
                     // routinely during the ~1 s Deepgram handshake, when audio
                     // arrives faster than the (not yet open) socket drains it.
                     // Dropping this one 20 ms chunk is harmless; treating it as
@@ -480,12 +480,12 @@ pub struct TurnOutcome {
 
 /// Stream to Deepgram, fire a speculative search, then answer.
 ///
-/// `followup_window`: when `Some(d)`, this is a FOLLOW-UP turn — the wake word
+/// `followup_window`: when `Some(d)`, this is a FOLLOW-UP turn - the wake word
 /// was not spoken; the mic stays open after the previous answer so the user
 /// can chain a command. Judicious by design: the turn only arms when STT
 /// produces a non-empty transcript within `d` (VAD blips from ducked music or
 /// distant chatter yield empty partials, which do not count), and an expired
-/// window returns quietly — no earcon, no "no speech" event, no log noise —
+/// window returns quietly - no earcon, no "no speech" event, no log noise - 
 /// because silence after an answer is the EXPECTED outcome, not an error.
 async fn transcribe_and_answer(
     gateway: Arc<Gateway>,
@@ -584,8 +584,8 @@ async fn transcribe_and_answer(
             SttEvent::EndOfSpeech(_) => {
                 builder.apply(&ev);
                 // Sarvam sends vad.speech_end BEFORE transcript.final (~160ms gap,
-                // measured live). Wait briefly for the polished final — it has the
-                // corrected text and the confident language tag — instead of
+                // measured live). Wait briefly for the polished final - it has the
+                // corrected text and the confident language tag - instead of
                 // answering off the rougher interim.
                 let deadline = tokio::time::Instant::now() + Duration::from_millis(600);
                 while let Ok(Some(late)) = tokio::time::timeout_at(deadline, events.recv()).await {
@@ -648,7 +648,7 @@ async fn transcribe_and_answer(
         keep
     });
 
-    // "Stopped listening, working on it" — the mic-stop acknowledgement. Played
+    // "Stopped listening, working on it" - the mic-stop acknowledgement. Played
     // the moment the utterance is finalized, before the LLM round trip starts, so
     // the silence while the answer streams is never mistaken for a missed command.
     earcons.play_thinking(&gateway.player).await;

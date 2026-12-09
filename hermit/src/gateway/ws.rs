@@ -1,6 +1,6 @@
 //! Local WebSocket front end for text clients.
 //!
-//! Bound to loopback by default. The protocol is deliberately trivial — a client
+//! Bound to loopback by default. The protocol is deliberately trivial - a client
 //! sends a plain-text utterance, and receives JSON events:
 //!
 //! ```json
@@ -15,7 +15,7 @@
 //! spend LLM and tool budget, and `/listen` (when enabled) arms the microphone.
 //! Accordingly:
 //!
-//! - **Auth.** If `HERMIT_WS_TOKEN` is set, every connection must present it —
+//! - **Auth.** If `HERMIT_WS_TOKEN` is set, every connection must present it - 
 //!   either as an `Authorization: Bearer <token>` header on the HTTP upgrade,
 //!   or as a first message `/auth <token>`. Unauthenticated messages get one
 //!   `error` event and the socket closes. Config validation refuses a
@@ -26,8 +26,8 @@
 //!   whatever auth applies.
 //! - **Connection cap.** At most `server.ws_max_connections` concurrent clients
 //!   (default 4); excess connections are refused before the WS upgrade.
-//! - **Frame cap.** Incoming messages are limited to 64 KiB — an utterance is a
-//!   sentence, not a payload — replacing tungstenite's 64 MiB default.
+//! - **Frame cap.** Incoming messages are limited to 64 KiB - an utterance is a
+//!   sentence, not a payload - replacing tungstenite's 64 MiB default.
 
 use super::Gateway;
 use anyhow::Result;
@@ -137,7 +137,7 @@ async fn serve(gateway: Arc<Gateway>, stream: TcpStream, token: Option<String>) 
         }
 
         // Remote voice-turn trigger: identical to typing /listen at the CLI.
-        // Gated behind an explicit operator opt-in — arming the microphone is a
+        // Gated behind an explicit operator opt-in - arming the microphone is a
         // control-plane action, not something network reachability should buy.
         if utterance == "/listen" {
             if !gateway.config().server.ws_allow_listen {

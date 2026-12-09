@@ -1,12 +1,12 @@
 ##############################################################################
-# HERMIT — nightly memory consolidation.
+# HERMIT - nightly memory consolidation.
 #
 # One-shot. Invokes the SAME binary with the `consolidate` subcommand, which
 # walks the day's conversation log in SQLite, summarises and promotes what is
 # worth keeping into long-term memory, and prunes the rest. It exits when done.
 #
 # Triggered by hermit-consolidate.timer (04:00 local). Never enable this
-# service directly — enable the timer.
+# service directly - enable the timer.
 #
 #   systemctl start hermit-consolidate     # run it now, by hand
 #   journalctl -u hermit-consolidate -n 50 # see what last night's run did
@@ -28,7 +28,7 @@ Type=oneshot
 
 User=hermit
 Group=hermit
-# Not strictly needed — consolidation touches no audio device — but it keeps
+# Not strictly needed - consolidation touches no audio device - but it keeps
 # the two units' execution contexts identical, which makes "works when I run
 # it by hand, fails from the timer" bugs one class rarer.
 SupplementaryGroups=audio
@@ -51,7 +51,7 @@ Restart=no
 
 # Same directories as the daemon. It writes to the same SQLite database, so it
 # needs the same read-write path. It runs at 04:00 while the daemon is up, so
-# both processes have the database open at once — the daemon side is expected
+# both processes have the database open at once - the daemon side is expected
 # to use WAL mode with a busy timeout.
 RuntimeDirectory=hermit
 RuntimeDirectoryPreserve=yes
@@ -70,7 +70,7 @@ MemoryMax=256M
 OOMScoreAdjust=500
 
 # ---------------------------------------------------------------------------
-# Hardening — same reasoning as hermit.service. /dev/snd access is kept even
+# Hardening - same reasoning as hermit.service. /dev/snd access is kept even
 # though this path does not use it, purely so the two contexts match.
 # ---------------------------------------------------------------------------
 PrivateDevices=no

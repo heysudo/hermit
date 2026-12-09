@@ -1,8 +1,8 @@
-//! HERMIT — ultra-low-latency voice agent daemon.
+//! HERMIT - ultra-low-latency voice agent daemon.
 //!
 //! Two subcommands:
-//!   `hermit run`         — the daemon (systemd `hermit.service`)
-//!   `hermit consolidate` — one-shot nightly memory consolidation (systemd timer)
+//!   `hermit run` - the daemon (systemd `hermit.service`)
+//!   `hermit consolidate` - one-shot nightly memory consolidation (systemd timer)
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
@@ -356,7 +356,7 @@ async fn consolidate(config_path: PathBuf) -> Result<()> {
     worker.consolidate(&cfg).await
 }
 
-/// Slide the wake model over a WAV and print scores — the offline twin of what the
+/// Slide the wake model over a WAV and print scores - the offline twin of what the
 /// voice pipeline does live.
 fn wake_score(wav: &std::path::Path, config: &std::path::Path) -> Result<()> {
     let cfg = config::load(config)?;

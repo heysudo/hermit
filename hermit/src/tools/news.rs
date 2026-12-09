@@ -1,4 +1,4 @@
-//! `news_briefing` — fetch RSS feeds concurrently, then one Cerebras pass to turn
+//! `news_briefing` - fetch RSS feeds concurrently, then one Cerebras pass to turn
 //! them into a spoken-style briefing (spec §6).
 //!
 //! Feeds are fetched in parallel and a slow or dead feed is dropped rather than

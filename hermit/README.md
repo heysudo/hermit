@@ -12,7 +12,7 @@ time between "you stop talking" and "it starts answering".
 ```
 
 The reSpeaker Flex is the Pi's **only** sound card. Microphone capture and every kind
-of playback — speech, Spotify, radio — go through it, so the XVF3800's hardware echo
+of playback - speech, Spotify, radio - go through it, so the XVF3800's hardware echo
 canceller always has a loopback reference. That is what makes barge-in work: the wake
 word is heard while music is playing.
 
@@ -44,7 +44,7 @@ scripts/deploy.sh <pi-host>         # rsync binary + config + firmware to the Pi
 ```
 
 `build-pi.sh` picks the right path for your host. **On Apple Silicon `cross` does not
-work** — its image for this target is x86_64-only and it dies trying to install an
+work** - its image for this target is x86_64-only and it dies trying to install an
 x86_64 toolchain in an arm64 container. Since host and target are both aarch64 there,
 the script just runs `cargo build` inside an arm64 `rust:1-bookworm` container: no
 emulation, and the same glibc 2.36 as Raspberry Pi OS Bookworm. On x86_64 hosts it
@@ -73,7 +73,7 @@ receives general root access.
 Mutes and volume ride the same `control.json` lease file but with different
 semantics, both deliberate: mutes are a **lease** (TTL-expired, so a crashed
 console can never leave the device deaf or silent), while volume is a
-**command** — sent only after the operator first touches `-`/`+`, applied by
+**command** - sent only after the operator first touches `-`/`+`, applied by
 the daemon edge-triggered, and persistent after the console exits. That is
 what lets console volume and voice volume ("Sudo, volume up") coexist without
 fighting. The daemon publishes its actual volume in `live.json`; the console
@@ -113,13 +113,13 @@ scripts/           bench.sh, flash_notes.md
 
 **Two tool rounds, hard.** The final round is offered no tool schemas, *and* any tool
 calls it emits anyway are dropped. Without that second half the cap silently becomes
-three rounds — there is a regression test for exactly this.
+three rounds - there is a regression test for exactly this.
 
 **The memory firewall.** Raw web pages, search excerpts and tool output are never
 written to memory. It is structural, not conventional:
 
 - `Store` has no public "insert this text as a fact". The only path is
-  `apply_reflection`, which takes a `ReflectionBatch` — and the only thing that builds
+  `apply_reflection`, which takes a `ReflectionBatch` - and the only thing that builds
   one is `reflect::parse_extraction`, from the reflection model's own JSON.
 - `record_message` refuses any role but `user`/`assistant`, so tool output never enters
   the transcript that reflection reads.
@@ -152,11 +152,11 @@ None change the design.
    model) is ported to Rust in `src/speech/wake_onnx.rs`: three ONNX graphs per
    2-second window (melspectrogram → embeddings → classifier), verified
    numerically against the Python reference (0.747 vs 0.753 on the same clip;
-   the delta is 80 ms window alignment, not maths). onnxruntime is `dlopen`'d —
+   the delta is 80 ms window alignment, not maths). onnxruntime is `dlopen`'d - 
    a missing `libonnxruntime.so` degrades to "wake word disabled" instead of a
    binary that will not boot. Two gotchas that cost real time: the classifier
    needs a full 2.0 s window (shorter clips score 0.0 forever), and scoring
-   must be strided (`SCORE_STRIDE_FRAMES=4`) — per-frame scoring runs 2.5×
+   must be strided (`SCORE_STRIDE_FRAMES=4`) - per-frame scoring runs 2.5×
    behind real time on the Pi and the resulting ALSA overruns corrupt all
    downstream audio. Porcupine survives only as an optional fallback engine in
    `src/speech/wake.rs`, bound through its five-function C ABI.
@@ -197,7 +197,7 @@ tone playing through the speaker:
 | ch0 (processed) | −50.4 dBFS | −57.2 dBFS | **−6.8 dB** |
 | ch1 (reference) | −43.1 dBFS | −27.7 dBFS | **+15.4 dB** |
 
-~22 dB relative suppression — the echo is cancelled, and ch0 is the correct channel for
+~22 dB relative suppression - the echo is cancelled, and ch0 is the correct channel for
 the daemon.
 
 The board already shipped USB firmware, so no flash was needed. The image is not
@@ -210,27 +210,27 @@ Two more field notes that cost real time:
 - **Under-voltage looks like everything else.** The Pi originally brown-out
   cycled (11 `Undervoltage detected!` events in 4 minutes), crashing under
   load, killing the network, and interrupting a dist-upgrade mid-transaction.
-  `vcgencmd get_throttled` must read `0x0`; anything else, fix power first —
-  the official 5.1 V/3 A PSU — before debugging software.
+  `vcgencmd get_throttled` must read `0x0`; anything else, fix power first - 
+  the official 5.1 V/3 A PSU - before debugging software.
 - **Never run `speaker-test` without a bound.** It loops forever; an orphaned
   one kept beeping at the operator long after the SSH session died. Always
   `timeout N speaker-test ... -l 1`, and `pkill -9 speaker-test` if in doubt.
 
 ## Verification status
 
-**Verified here** — 252 tests pass on the dev machine with no network and no API keys:
+**Verified here** - 252 tests pass on the dev machine with no network and no API keys:
 the chunker, router, memory and firewall, tool schemas and dispatch, SSE decoding and
 streaming tool-call reassembly, the 2-round cap, mpv IPC (against a fake mpv speaking
 the real dialect), audio mixing and barge-in generation logic, and the Cartesia/
 Deepgram/Parallel/Firecrawl request shapes.
 
-**Verified by the aarch64 build** — `scripts/build-pi.sh` compiles the full
+**Verified by the aarch64 build** - `scripts/build-pi.sh` compiles the full
 `--features pi` graph for the Pi, including `src/audio/alsa_sink.rs` against real ALSA
 headers, the Porcupine dlopen binding, and sd_notify. That build caught two bugs that
 existed only in feature-gated code (a missing `Path` import in the Porcupine module,
 and `sd-notify` 0.5 having dropped an argument from `notify()`); both are fixed.
 
-**Not verified here** — anything that needs the hardware or a paid key:
+**Not verified here** - anything that needs the hardware or a paid key:
 
 - Real TTFT, first-audio and barge-in numbers. Run `scripts/bench.sh` on the Pi.
 - The Porcupine C ABI call, against the real `libpv_porcupine.so`.
@@ -253,7 +253,7 @@ to record.
   and off by default) lets you *push* audio to the device from an Apple device, but
   the agent cannot control playback. Nothing on Linux can.
 - **This is not hi-fi.** A 16 kHz voice pipeline into a 3W mono driver. Fine for
-  speech, news and casual music. Do not "fix" it by changing the audio topology — the
+  speech, news and casual music. Do not "fix" it by changing the audio topology - the
   single-card path is what gives you hardware AEC and barge-in.
 - **Turbo search covers English and Japanese.** Script detection routes other writing
   systems to `basic`, but it cannot tell English from Spanish, so a Spanish query still

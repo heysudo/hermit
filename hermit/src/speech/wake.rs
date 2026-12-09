@@ -3,7 +3,7 @@
 //! # Why this binds the C library directly
 //!
 //! The spec calls for Picovoice Porcupine, and Porcupine is still the right engine
-//! here — it is tiny, accurate, and runs in well under 1% of a Pi 4 core. But there
+//! here - it is tiny, accurate, and runs in well under 1% of a Pi 4 core. But there
 //! is no usable Rust crate any more:
 //!
 //! - `pv_porcupine` on crates.io is a reserved placeholder at version 0.0.0.
@@ -21,7 +21,7 @@
 //! Picovoice artifacts.
 //!
 //! Detection runs on the XVF3800's *processed* channel, which has already had AEC,
-//! beamforming, noise suppression and dereverberation applied in hardware — which
+//! beamforming, noise suppression and dereverberation applied in hardware - which
 //! is why accuracy holds up while music is playing.
 
 #[cfg(feature = "wake-porcupine")]
@@ -49,7 +49,7 @@ pub trait WakeDetector: Send {
     fn set_threshold(&mut self, _threshold: f32) {}
 }
 
-/// Boxed detectors are detectors too — `build()` returns a trait object and the
+/// Boxed detectors are detectors too - `build()` returns a trait object and the
 /// feeder is generic, so without this the two cannot meet.
 impl WakeDetector for Box<dyn WakeDetector> {
     fn frame_length(&self) -> usize {
